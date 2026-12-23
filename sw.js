@@ -1,5 +1,5 @@
 // Guarda o app no celular para abrir sem internet. A cada versão nova, mudar VERSAO aqui e em dados.js.
-const VERSAO = '1.0.0';
+const VERSAO = '1.1.0';
 const CACHE = 'anilha-' + VERSAO;
 const ARQUIVOS = ['./', 'index.html', 'app.css', 'dados.js', 'app.js', 'manifest.webmanifest',
   'icones/icone-180.png', 'icones/icone-192.png', 'icones/icone-512.png',

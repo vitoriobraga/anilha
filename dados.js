@@ -1,5 +1,5 @@
 // Dados do Anilha: tudo fica só no aparelho (localStorage).
-const VERSAO = '1.0.0';
+const VERSAO = '1.1.0';
 const CHAVE = 'anilha';
 const VAZIO = () => ({ v: 1, ajustes: { tema: 'escuro', barra: 20, som: true, tela: true, backup: null }, exercicios: {}, treinos: [], sessoes: [], atual: null });
 const MUSCULOS = ['Peito', 'Costas', 'Ombros', 'Bíceps', 'Tríceps', 'Pernas', 'Glúteos', 'Abdome'];
@@ -9,6 +9,13 @@ const PASSO = { Barra: 2.5, Halter: 1, Máquina: 5, Corpo: 1 };
 const SUGESTOES = `Supino reto|Peito|Barra;Supino reto com halteres|Peito|Halter;Supino inclinado|Peito|Barra;Supino inclinado com halteres|Peito|Halter;Supino declinado|Peito|Barra;Supino máquina|Peito|Máquina;Crucifixo|Peito|Halter;Crucifixo inclinado|Peito|Halter;Peck deck|Peito|Máquina;Crossover|Peito|Máquina;Flexão de braço|Peito|Corpo;Paralelas|Peito|Corpo;Puxada na polia|Costas|Máquina;Puxada com triângulo|Costas|Máquina;Remada curvada|Costas|Barra;Remada baixa|Costas|Máquina;Remada unilateral|Costas|Halter;Remada cavalinho|Costas|Máquina;Remada máquina|Costas|Máquina;Pulldown|Costas|Máquina;Barra fixa|Costas|Corpo;Levantamento terra|Costas|Barra;Hiperextensão lombar|Costas|Corpo;Desenvolvimento com halteres|Ombros|Halter;Desenvolvimento com barra|Ombros|Barra;Desenvolvimento máquina|Ombros|Máquina;Elevação lateral|Ombros|Halter;Elevação lateral na polia|Ombros|Máquina;Elevação frontal|Ombros|Halter;Crucifixo inverso|Ombros|Máquina;Face pull|Ombros|Máquina;Encolhimento|Ombros|Halter;Remada alta|Ombros|Barra;Rosca direta|Bíceps|Barra;Rosca alternada|Bíceps|Halter;Rosca martelo|Bíceps|Halter;Rosca scott|Bíceps|Barra;Rosca concentrada|Bíceps|Halter;Rosca na polia|Bíceps|Máquina;Rosca inversa|Bíceps|Barra;Tríceps na polia|Tríceps|Máquina;Tríceps corda|Tríceps|Máquina;Tríceps testa|Tríceps|Barra;Tríceps francês|Tríceps|Halter;Tríceps coice|Tríceps|Halter;Tríceps banco|Tríceps|Corpo;Supino fechado|Tríceps|Barra;Agachamento livre|Pernas|Barra;Agachamento no Smith|Pernas|Barra;Agachamento hack|Pernas|Máquina;Agachamento búlgaro|Pernas|Halter;Leg press|Pernas|Máquina;Cadeira extensora|Pernas|Máquina;Cadeira flexora|Pernas|Máquina;Mesa flexora|Pernas|Máquina;Stiff|Pernas|Barra;Stiff com halteres|Pernas|Halter;Avanço|Pernas|Halter;Passada|Pernas|Halter;Cadeira adutora|Pernas|Máquina;Panturrilha em pé|Pernas|Máquina;Panturrilha sentado|Pernas|Máquina;Panturrilha no leg press|Pernas|Máquina;Elevação pélvica|Glúteos|Barra;Cadeira abdutora|Glúteos|Máquina;Glúteo na polia|Glúteos|Máquina;Glúteo quatro apoios|Glúteos|Corpo;Abdominal supra|Abdome|Corpo;Abdominal infra|Abdome|Corpo;Abdominal na polia|Abdome|Máquina;Abdominal máquina|Abdome|Máquina;Elevação de pernas|Abdome|Corpo;Prancha|Abdome|Corpo`
   .split(';').map((l) => { const [nome, musculo, equip] = l.split('|'); return { nome, musculo, equip }; });
 
+// Repetições: um número (10) ou uma faixa (8-12). Sem faixa, repsMax é null.
+function faixa(a, b) {
+  const i = (v) => { const x = Math.round(+v); return Number.isFinite(x) && x >= 1 ? Math.min(x, 999) : null; };
+  a = i(a); b = i(b); if (!a && !b) return { reps: 10, repsMax: null }; if (!a || !b || a === b) return { reps: a || b, repsMax: null };
+  return { reps: Math.min(a, b), repsMax: Math.max(a, b) };
+}
+const meta = (e) => e.series + ' × ' + e.reps + (e.repsMax ? '-' + e.repsMax : '');
 // Confere e arruma dados vindos do aparelho ou de um backup. Devolve null se não for do Anilha.
 function arrumar(x) {
   if (!x || typeof x !== 'object' || x.v !== 1 || !Array.isArray(x.treinos) || !Array.isArray(x.sessoes) || !x.exercicios || typeof x.exercicios !== 'object') return null;
@@ -17,7 +24,7 @@ function arrumar(x) {
   d.ajustes = { tema: a.tema === 'claro' ? 'claro' : 'escuro', barra: n(a.barra, 20), som: a.som !== false, tela: a.tela !== false, backup: a.backup ? n(a.backup, null) : null };
   for (const [id, e] of Object.entries(x.exercicios)) {
     if (!e || !e.nome || !/^\w+$/.test(id)) continue;
-    d.exercicios[id] = { id, nome: t(e.nome), musculo: MUSCULOS.includes(e.musculo) ? e.musculo : 'Peito', equip: EQUIP.includes(e.equip) ? e.equip : 'Máquina', series: n(e.series, 3, 1), reps: n(e.reps, 10, 1), carga: n(e.carga, 0), descanso: n(e.descanso, 60), obs: t(e.obs) };
+    d.exercicios[id] = { id, nome: t(e.nome), musculo: MUSCULOS.includes(e.musculo) ? e.musculo : 'Peito', equip: EQUIP.includes(e.equip) ? e.equip : 'Máquina', series: n(e.series, 3, 1), ...faixa(e.reps, e.repsMax), descanso: n(e.descanso, 60), obs: t(e.obs) };
   }
   d.treinos = x.treinos.filter((k) => k && /^\w+$/.test(k.id)).map((k) => ({ id: k.id, nome: t(k.nome) || 'Treino', dias: (k.dias || []).filter((q) => q >= 0 && q <= 6), ex: (k.ex || []).filter((q) => d.exercicios[q]) }));
   const series = (l) => (l || []).filter(Boolean).map((s) => ({ kg: n(s.kg, 0), reps: n(s.reps, 0), t: n(s.t, 0) }));
