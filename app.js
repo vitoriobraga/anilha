@@ -95,10 +95,10 @@ const TELAS = {
     const A = D.atual, x = A.ex[A.i], e = D.exercicios[x.exId], f = x.feitas.length, ok = pronto(x), u = ultima(e.id), tot = Math.max(e.series, f + (tela.extra && ok ? 1 : 0)), faz = !ok || tela.extra;
     let vis, aj, dica;
     if (e.equip === 'Barra') {
-      const a = anilhas(x.kg, BARRA), M = { 25: ['#E0383F', 104, 15], 20: ['#2F78D0', 104, 14], 15: ['#FFC61A', 88, 12], 10: ['#24A35A', 72, 11], 5: ['#F4F5F7', 52, 9], 2.5: ['#8C95A1', 40, 8], 1.25: ['#B9C0CA', 30, 6] };
+      const a = anilhas(x.kg), M = { 25: ['#E0383F', 104, 15], 20: ['#2F78D0', 104, 14], 15: ['#FFC61A', 88, 12], 10: ['#24A35A', 72, 11], 5: ['#F4F5F7', 52, 9], 2.5: ['#8C95A1', 40, 8], 1.25: ['#B9C0CA', 30, 6] };
       const lar = a.l.length > 6 ? .6 : 1;
-      dica = 'De cada lado da barra'; aj = !x.kg ? 'Coloque a carga' : x.kg < BARRA ? 'Menos que a barra' : a.l.length ? [...new Set(a.l)].map((p) => { const n = a.l.filter((q) => q === p).length; return (n > 1 ? n + '×' : '') + num(p); }).join(' + ') + ' kg' : 'Só a barra';
-      if (a.sobra && x.kg >= BARRA) aj += `<br><span class="sub" style="font-family:Barlow">faltam ${num(a.sobra)} kg</span>`;
+      dica = 'De cada lado da barra'; aj = !x.kg ? 'Coloque a carga' : a.l.length ? [...new Set(a.l)].map((p) => { const n = a.l.filter((q) => q === p).length; return (n > 1 ? n + '×' : '') + num(p); }).join(' + ') + ' kg' : '';
+      if (a.sobra) aj +=  `<br><span class="sub" style="font-family:Barlow">faltam ${num(a.sobra)} kg</span>`;
       vis = `<div class="pecas"><i style="width:28px;height:8px;background:#8C95A1"></i><i style="width:7px;height:26px;background:#8C95A1"></i>${a.l.map((p) => `<i style="width:${M[p][2] * lar}px;height:${M[p][1]}px;background:${M[p][0]}"></i>`).join('')}<i style="width:20px;height:10px;background:#8C95A1"></i></div>`;
     } else if (e.equip === 'Halter') {
       dica = 'Halteres'; aj = x.kg ? num(x.kg) + ' kg em cada mão' : 'Coloque a carga';
@@ -118,7 +118,7 @@ const TELAS = {
     return topo('Exercícios', '<span class="relogio" id="relogio" aria-label="Tempo de treino"></span>') + `<div class="tela" style="gap:14px"><div class="barras" aria-hidden="true">${A.ex.map((y, k) => `<i class="${pronto(y) ? 'ok' : k === A.i ? 'eu' : ''}"></i>`).join('')}</div>
       <div class="bloco" style="gap:4px"><h1 style="font-size:${e.nome.length > 60 ? 24 : e.nome.length > 32 ? 30 : 38}px">${h(e.nome)}</h1><span class="sub">Meta: ${meta(e)}</span><span class="sub">${u ? 'Última vez: ' + h(textoSeries(u, e.equip)) : 'Primeira vez neste exercício'}</span>${e.obs ? `<span class="sub">${h(e.obs)}</span>` : ''}</div>
       <div class="forte visual"><div><span class="sub">${dica}</span><div class="c">${aj}</div></div><div aria-hidden="true">${vis}</div></div>
-      <div class="dois">${campo('kg', x.kg || e.equip === 'Corpo' ? num(x.kg) : '', e.equip === 'Halter' ? 'kg cada' : 'kg', 'carga')}${campo('reps', x.reps, 'reps', 'repetições')}</div>
+      <div class="dois">${campo('kg', x.kg || e.equip === 'Corpo' ? num(x.kg) : '', e.equip === 'Halter' ? 'kg cada' : e.equip === 'Barra' ? 'kg anilhas' : 'kg', 'carga')}${campo('reps', x.reps, 'reps', 'repetições')}</div>
       <div class="cartao">${l}</div></div>
       <div class="pe">${descansoHtml()}${faz ? `<button class="botao amarelo" data-a="concluir">Concluir série ${f + 1}</button>` : `${todos ? '<button class="botao amarelo" data-a="terminar">Terminar treino</button>' : '<button class="botao acao" data-a="voltar">Escolher próximo exercício</button>'}<button class="botao texto" data-a="extra">Fazer mais uma série</button>`}</div>`;
   },
@@ -225,7 +225,7 @@ const ACOES = {
   extra() { tela.extra = true; desenhar(); },
   concluir(sem) {
     const A = D.atual, x = A.ex[A.i], e = D.exercicios[x.exId];
-    if (!x.kg && e.equip !== 'Corpo' && !sem) return confirmar('Concluir sem carga?', 'Você ainda não colocou o peso desta série.', 'Concluir sem carga', () => ACOES.concluir(true), false);
+    if (!x.kg && e.equip !== 'Corpo' && !sem) return confirmar(e.equip === 'Barra' ? 'Só com a barra?' : 'Concluir sem carga?', e.equip === 'Barra' ? 'Você não colocou anilhas nesta série.' : 'Você ainda não colocou o peso desta série.', e.equip === 'Barra' ? 'Concluir só com a barra' : 'Concluir sem carga', () => ACOES.concluir(true), false);
     x.feitas.push({ kg: x.kg, reps: x.reps, t: Date.now() }); tela.extra = false;
     const acabou = A.ex.every(pronto);
     A.descTot = acabou ? 0 : e.descanso; A.descFim = A.descTot ? Date.now() + e.descanso * 1000 : 0; tocou = false; gravar();
@@ -298,7 +298,7 @@ const red = (v, min = 0) => Math.max(min, Math.round(v * 100) / 100);
 function passo(k, d) {
   const A = D.atual, x = A && A.ex[A.i], r = rascEx;
   switch (k) {
-    case 'kg': { const eq = D.exercicios[x.exId].equip; x.kg = eq === 'Barra' && !x.kg && d > 0 ? BARRA : red(x.kg + d * PASSO[eq]); return gravar(); }
+    case 'kg': x.kg = red(x.kg + d * PASSO[D.exercicios[x.exId].equip]); return gravar();
     case 'reps': x.reps = red(x.reps + d, 1); return gravar();
     case 'sk': serieEd.kg = red(serieEd.kg + d * PASSO[serieEd.equip]); return folhaSerie();
     case 'sr': serieEd.reps = red(serieEd.reps + d, 1); return folhaSerie();

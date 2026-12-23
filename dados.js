@@ -1,6 +1,5 @@
 // Dados do Anilha: tudo fica só no aparelho (localStorage).
-const VERSAO = '1.1.1';
-const BARRA = 20; // peso da barra, em kg, usado no desenho das anilhas
+const VERSAO = '1.1.2';
 const CHAVE = 'anilha';
 const VAZIO = () => ({ v: 1, ajustes: { tema: 'escuro', som: true, tela: true, backup: null }, exercicios: {}, treinos: [], sessoes: [], atual: null });
 const MUSCULOS = ['Peito', 'Costas', 'Ombros', 'Bíceps', 'Tríceps', 'Pernas', 'Glúteos', 'Abdome'];
@@ -71,9 +70,9 @@ function textoSeries(l, equip) {
   if (l.every((s) => s.kg === l[0].kg)) return (equip === 'Corpo' && !l[0].kg ? '' : num(l[0].kg) + ' kg × ') + l.map((s) => s.reps).join(', ') + (equip === 'Corpo' && !l[0].kg ? ' repetições' : '');
   return l.map((s) => num(s.kg) + ' × ' + s.reps).join(', ');
 }
-// Anilhas de cada lado, da maior para a menor
-function anilhas(kg, barra) {
-  let r = (kg - barra) / 2; const l = [];
+// Anilhas de cada lado, da maior para a menor. A carga é só a soma das anilhas, sem contar a barra.
+function anilhas(kg) {
+  let r = kg / 2; const l = [];
   for (const p of [25, 20, 15, 10, 5, 2.5, 1.25]) while (r >= p - 0.001) { l.push(p); r -= p; }
   return { l, sobra: Math.max(0, Math.round(r * 100) / 100) };
 }
