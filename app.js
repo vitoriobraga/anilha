@@ -95,10 +95,10 @@ const TELAS = {
     const A = D.atual, x = A.ex[A.i], e = D.exercicios[x.exId], f = x.feitas.length, ok = pronto(x), u = ultima(e.id), tot = Math.max(e.series, f + (tela.extra && ok ? 1 : 0)), faz = !ok || tela.extra;
     let vis, aj, dica;
     if (e.equip === 'Barra') {
-      const a = anilhas(x.kg, D.ajustes.barra), M = { 25: ['#E0383F', 104, 15], 20: ['#2F78D0', 104, 14], 15: ['#FFC61A', 88, 12], 10: ['#24A35A', 72, 11], 5: ['#F4F5F7', 52, 9], 2.5: ['#8C95A1', 40, 8], 1.25: ['#B9C0CA', 30, 6] };
+      const a = anilhas(x.kg, BARRA), M = { 25: ['#E0383F', 104, 15], 20: ['#2F78D0', 104, 14], 15: ['#FFC61A', 88, 12], 10: ['#24A35A', 72, 11], 5: ['#F4F5F7', 52, 9], 2.5: ['#8C95A1', 40, 8], 1.25: ['#B9C0CA', 30, 6] };
       const lar = a.l.length > 6 ? .6 : 1;
-      dica = 'De cada lado da barra'; aj = !x.kg ? 'Coloque a carga' : x.kg < D.ajustes.barra ? 'Menos que a barra' : a.l.length ? [...new Set(a.l)].map((p) => { const n = a.l.filter((q) => q === p).length; return (n > 1 ? n + '×' : '') + num(p); }).join(' + ') + ' kg' : 'Só a barra';
-      if (a.sobra && x.kg >= D.ajustes.barra) aj += `<br><span class="sub" style="font-family:Barlow">faltam ${num(a.sobra)} kg</span>`;
+      dica = 'De cada lado da barra'; aj = !x.kg ? 'Coloque a carga' : x.kg < BARRA ? 'Menos que a barra' : a.l.length ? [...new Set(a.l)].map((p) => { const n = a.l.filter((q) => q === p).length; return (n > 1 ? n + '×' : '') + num(p); }).join(' + ') + ' kg' : 'Só a barra';
+      if (a.sobra && x.kg >= BARRA) aj += `<br><span class="sub" style="font-family:Barlow">faltam ${num(a.sobra)} kg</span>`;
       vis = `<div class="pecas"><i style="width:28px;height:8px;background:#8C95A1"></i><i style="width:7px;height:26px;background:#8C95A1"></i>${a.l.map((p) => `<i style="width:${M[p][2] * lar}px;height:${M[p][1]}px;background:${M[p][0]}"></i>`).join('')}<i style="width:20px;height:10px;background:#8C95A1"></i></div>`;
     } else if (e.equip === 'Halter') {
       dica = 'Halteres'; aj = x.kg ? num(x.kg) + ' kg em cada mão' : 'Coloque a carga';
@@ -179,7 +179,7 @@ const TELAS = {
     const a = D.ajustes, ch = (k, t, sub) => `<button class="linha" role="switch" aria-checked="${a[k]}" data-a="chave:${k}"><span>${t}<small>${sub}</small></span><span class="chave"><i></i></span></button>`;
     return topo('Hoje') + `<div class="tela"><h1>Ajustes</h1>
       <div class="bloco"><h2>Aparência</h2>${opcoes(2, ['Escuro', 'Claro'], (t) => t.toLowerCase() === a.tema, 'tema')}</div>
-      <div class="bloco"><h2>Treino</h2><div class="cartao">${conta2('Peso da barra', 'barra', num(a.barra) + ' kg')}${ch('som', 'Som do descanso', 'Toca quando o tempo acaba')}${ch('tela', 'Tela acesa', 'Não apaga durante o treino')}</div></div>
+      <div class="bloco"><h2>Treino</h2><div class="cartao">${ch('som', 'Som do descanso', 'Toca quando o tempo acaba')}${ch('tela', 'Tela acesa', 'Não apaga durante o treino')}</div></div>
       <div class="bloco"><h2>Backup</h2><div class="cartao">${linha('backup', 'Salvar backup', a.backup ? 'Último em ' + curta(a.backup) : 'Guarda seus treinos em um arquivo')}${linha('restaurar', 'Restaurar backup', 'Traz os treinos de um arquivo')}</div></div>
       <div class="bloco"><h2>Versão</h2><div class="cartao">${novaVersao ? linha('atualizar', 'Atualizar agora', 'Tem uma versão nova') : linha('procurar', 'Procurar atualização', 'Anilha ' + VERSAO)}</div></div></div>`;
   }
@@ -296,15 +296,14 @@ function folhaSerie() { const s = serieEd; const f = $('#folha>div'); const html
 // Botões de + e -: um toque muda um passo; segurando, repete
 const red = (v, min = 0) => Math.max(min, Math.round(v * 100) / 100);
 function passo(k, d) {
-  const A = D.atual, x = A && A.ex[A.i], r = rascEx, a = D.ajustes;
+  const A = D.atual, x = A && A.ex[A.i], r = rascEx;
   switch (k) {
-    case 'kg': { const eq = D.exercicios[x.exId].equip; x.kg = eq === 'Barra' && !x.kg && d > 0 ? a.barra : red(x.kg + d * PASSO[eq]); return gravar(); }
+    case 'kg': { const eq = D.exercicios[x.exId].equip; x.kg = eq === 'Barra' && !x.kg && d > 0 ? BARRA : red(x.kg + d * PASSO[eq]); return gravar(); }
     case 'reps': x.reps = red(x.reps + d, 1); return gravar();
     case 'sk': serieEd.kg = red(serieEd.kg + d * PASSO[serieEd.equip]); return folhaSerie();
     case 'sr': serieEd.reps = red(serieEd.reps + d, 1); return folhaSerie();
     case 'fs': r.series = Math.min(20, red(r.series + d, 1)); break;
     case 'fd': r.descanso = red(r.descanso + d * 15); break;
-    case 'barra': a.barra = red(a.barra + d); return gravar();
   }
   desenhar();
 }

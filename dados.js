@@ -1,7 +1,8 @@
 // Dados do Anilha: tudo fica só no aparelho (localStorage).
-const VERSAO = '1.1.0';
+const VERSAO = '1.1.1';
+const BARRA = 20; // peso da barra, em kg, usado no desenho das anilhas
 const CHAVE = 'anilha';
-const VAZIO = () => ({ v: 1, ajustes: { tema: 'escuro', barra: 20, som: true, tela: true, backup: null }, exercicios: {}, treinos: [], sessoes: [], atual: null });
+const VAZIO = () => ({ v: 1, ajustes: { tema: 'escuro', som: true, tela: true, backup: null }, exercicios: {}, treinos: [], sessoes: [], atual: null });
 const MUSCULOS = ['Peito', 'Costas', 'Ombros', 'Bíceps', 'Tríceps', 'Pernas', 'Glúteos', 'Abdome'];
 const EQUIP = ['Barra', 'Halter', 'Máquina', 'Corpo'];
 const PASSO = { Barra: 2.5, Halter: 1, Máquina: 5, Corpo: 1 };
@@ -21,7 +22,7 @@ function arrumar(x) {
   if (!x || typeof x !== 'object' || x.v !== 1 || !Array.isArray(x.treinos) || !Array.isArray(x.sessoes) || !x.exercicios || typeof x.exercicios !== 'object') return null;
   const n = (v, p, min = 0) => (Number.isFinite(+v) && v !== null && v !== '' ? Math.max(min, +v) : p), t = (v) => String(v ?? '');
   const d = VAZIO(), a = x.ajustes || {};
-  d.ajustes = { tema: a.tema === 'claro' ? 'claro' : 'escuro', barra: n(a.barra, 20), som: a.som !== false, tela: a.tela !== false, backup: a.backup ? n(a.backup, null) : null };
+  d.ajustes = { tema: a.tema === 'claro' ? 'claro' : 'escuro', som: a.som !== false, tela: a.tela !== false, backup: a.backup ? n(a.backup, null) : null };
   for (const [id, e] of Object.entries(x.exercicios)) {
     if (!e || !e.nome || !/^\w+$/.test(id)) continue;
     d.exercicios[id] = { id, nome: t(e.nome), musculo: MUSCULOS.includes(e.musculo) ? e.musculo : 'Peito', equip: EQUIP.includes(e.equip) ? e.equip : 'Máquina', series: n(e.series, 3, 1), ...faixa(e.reps, e.repsMax), descanso: n(e.descanso, 60), obs: t(e.obs) };
