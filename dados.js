@@ -1,5 +1,5 @@
 // Dados do Anilha: tudo fica só no aparelho (localStorage).
-const VERSAO = '1.2.0';
+const VERSAO = '1.3.0';
 const CHAVE = 'anilha';
 const VAZIO = () => ({ v: 1, ajustes: { tema: 'escuro', som: true, tela: true, backup: null }, exercicios: {}, treinos: [], sessoes: [], atual: null });
 const MUSCULOS = ['Peito', 'Costas', 'Ombros', 'Bíceps', 'Tríceps', 'Pernas', 'Glúteos', 'Abdome'];
@@ -16,6 +16,13 @@ function acharFoto(nome, musculo, equip) {
   for (const c of CATALOGO) { const q = palavras(c.nome); if (q.length > t && q.every((x) => p.includes(x)) && (q.length === p.length || (c.musculo === musculo && c.equip === equip))) { m = c; t = q.length; } }
   return m ? m.foto : '';
 }
+// Treinos na ordem da semana (segunda primeiro); sem dia fixo ficam no fim. No empate vale a ordem de cadastro.
+function porDia(l) { const c = (t) => (t.dias.length ? [...t.dias].sort((a, b) => a - b).join('') : '9'); return [...l].sort((a, b) => (c(a) < c(b) ? -1 : c(a) > c(b) ? 1 : 0)); }
+const limpaLetra = (s) => [...s.toUpperCase().replace(/[^\p{L}\p{N}]/gu, '')].slice(0, 2).join('');
+// Letra de cada treino: a escolhida por ele ou, em branco, a próxima livre na ordem da semana
+function letras(l = D.treinos) { const usadas = new Set(l.map((t) => t.letra).filter(Boolean)), m = {}; let i = 0; for (const t of l) { if (t.letra) { m[t.id] = t.letra; continue; } while (usadas.has(LETRA(i))) i++; m[t.id] = LETRA(i++); } return m; }
+const LETRA = (i) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[i] || String(i + 1);
+
 // Tipos de série. As leves não contam nas séries da semana; nas livres dá para deixar as repetições em branco (máximo).
 const TIPOS = { aquec: 'Aquecimento', recon: 'Reconhecimento', normal: 'Normal', falha: 'Até a falha', drop: 'Drop-set', pausa: 'Rest-pause' };
 const LEVES = ['aquec', 'recon'], LIVRES = ['falha', 'drop', 'pausa'];
@@ -46,7 +53,7 @@ function arrumar(x) {
     const o = d.exercicios[id], l = cada(e.lista); if (l.length) { o.lista = l; o.series = l.length; }
     o.foto = e.foto === undefined ? acharFoto(o.nome, o.musculo, o.equip) : /^m:\w+$/.test(e.foto) || CATALOGO.some((c) => c.foto === e.foto) ? e.foto : '';
   }
-  d.treinos = x.treinos.filter((k) => k && /^\w+$/.test(k.id)).map((k) => ({ id: k.id, nome: t(k.nome) || 'Treino', dias: (k.dias || []).filter((q) => q >= 0 && q <= 6), ex: (k.ex || []).filter((q) => d.exercicios[q]) }));
+  d.treinos = porDia(x.treinos.filter((k) => k && /^\w+$/.test(k.id)).map((k) => ({ id: k.id, nome: t(k.nome) || 'Treino', dias: (k.dias || []).filter((q) => q >= 0 && q <= 6), ex: (k.ex || []).filter((q) => d.exercicios[q]), ...(limpaLetra(t(k.letra)) ? { letra: limpaLetra(t(k.letra)) } : {}) })));
   const series = (l) => (l || []).filter(Boolean).map((s) => ({ kg: n(s.kg, 0), reps: n(s.reps, 0), t: n(s.t, 0), ...(s.tipo !== 'normal' && Object.hasOwn(TIPOS, s.tipo) ? { tipo: s.tipo } : {}) }));
   d.sessoes = x.sessoes.filter((s) => s && /^\w+$/.test(s.id) && +s.ini).map((s) => ({ id: s.id, treinoId: t(s.treinoId), letra: t(s.letra).slice(0, 2), nome: t(s.nome), ini: +s.ini, fim: n(s.fim, +s.ini), sens: t(s.sens), nota: t(s.nota),
     ex: (s.ex || []).filter(Boolean).map((e) => ({ exId: t(e.exId), nome: t(e.nome), musculo: t(e.musculo), equip: t(e.equip), series: series(e.series) })) })).sort((p, q) => p.ini - q.ini);
@@ -69,7 +76,6 @@ function salvar() {
   try { localStorage.setItem(CHAVE, JSON.stringify(D)); return true; } catch (e) { return false; }
 }
 const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const LETRA = (i) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[i] || String(i + 1);
 const DIAS = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
 const diaSemana = (d) => (d.getDay() + 6) % 7;
 const inicioDia = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d; };

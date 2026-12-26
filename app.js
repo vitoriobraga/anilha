@@ -81,7 +81,7 @@ const TELAS = {
     const feitosHoje = doDia(dow), hj = D.treinos.filter((t) => t.ex.length && t.dias.includes(dow) && !feitosHoje.some((s) => s.treinoId === t.id))[0];
     let prox = null; for (let k = 1; k <= 7 && !prox; k++) { const p = previsto((dow + k) % 7); if (p >= 0) prox = { t: D.treinos[p], k }; }
     const semana = DIAS.map((d, i) => {
-      const s = doDia(i), p = previsto(i), l = s.length ? s[s.length - 1].letra || '✓' : p >= 0 ? LETRA(p) : '–';
+      const s = doDia(i), p = previsto(i), l = s.length ? s[s.length - 1].letra || '✓' : p >= 0 ? h(letras()[D.treinos[p].id]) : '–';
       const c = s.length ? 'feito' : i === dow && p >= 0 ? 'hoje' : p >= 0 && i > dow ? 'falta' : '';
       return `<div>${d}<span class="bola c ${c}" aria-label="${s.length ? 'treinou' : p >= 0 ? 'treino ' + l : 'sem treino'}">${h(l)}</span></div>`;
     }).join('');
@@ -94,7 +94,7 @@ const TELAS = {
     } else if (hj) {
       const ex = hj.ex.map((i) => D.exercicios[i]), dur = duracao(hj, ex);
       titulo = hj.nome;
-      miolo = `<div class="forte bloco"><div class="cabeca"><div><h2 class="c" style="font-size:30px;line-height:1">Treino ${LETRA(D.treinos.indexOf(hj))}</h2><span class="sub">${plural(ex.length, 'exercício', 'exercícios')}, cerca de ${dur} min</span></div>${desenho}</div><div>${ex.map((e) => `<div class="linha" style="border-top:1px solid var(--forte-linha)"><span>${h(e.nome)}</span><b>${plano(e, metaCurta)}</b></div>`).join('')}</div><button class="botao amarelo" data-a="comecar:${hj.id}">Começar treino</button></div>`;
+      miolo = `<div class="forte bloco"><div class="cabeca"><div><h2 class="c" style="font-size:30px;line-height:1">Treino ${h(letras()[hj.id])}</h2><span class="sub">${plural(ex.length, 'exercício', 'exercícios')}, cerca de ${dur} min</span></div>${desenho}</div><div>${ex.map((e) => `<div class="linha" style="border-top:1px solid var(--forte-linha)"><span>${h(e.nome)}</span><b>${plano(e, metaCurta)}</b></div>`).join('')}</div><button class="botao amarelo" data-a="comecar:${hj.id}">Começar treino</button></div>`;
     } else if (!D.treinos.some((t) => t.ex.length)) {
       titulo = 'Bora treinar';
       miolo = `<div class="vazio"><h2>Monte seu primeiro treino</h2><p class="sub">Dê um nome, escolha os dias e coloque os exercícios. Depois é só abrir o app no dia e começar.</p><button class="botao amarelo" data-a="${D.treinos.length ? 'raiz:treinos' : 'novoTreino'}">Montar treino</button></div>`;
@@ -167,6 +167,7 @@ const TELAS = {
   editar() {
     const r = rasc;
     return topo('Meus treinos') + `<div class="tela" style="gap:16px"><label class="campo">Nome do treino<input class="grande" data-c="nomeTreino" value="${h(r.nome)}" placeholder="Ex.: Costas e bíceps" maxlength="40" enterkeyhint="done"></label>
+      <label class="letra"><span>Letra do treino<small>Em branco, o app escolhe pela ordem da semana</small></span><input data-c="letraTreino" value="${h(r.letra || '')}" placeholder="${h(letraLivre())}" maxlength="2" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></label>
       <div class="bloco" style="gap:8px"><b style="font-weight:600">Dias da semana</b>${opcoes(7, DIAS, (_, i) => r.dias.includes(i), 'dia')}</div>
       ${r.ex.length ? `<div class="cartao">${r.ex.map((id, i) => { const e = D.exercicios[id]; return `<div class="ordem"><button data-a="editarEx:${id}">${h(e.nome)}<small style="display:block;font-weight:500;font-size:14px;color:var(--cinza)">${meta(e)}${e.lista ? '' : ', descanso ' + mmss(e.descanso)}</small></button><button data-a="mover:${i}:-1" aria-label="Subir ${h(e.nome)}"${i ? '' : ' disabled'}>${svg(I.cima)}</button><button data-a="mover:${i}:1" aria-label="Descer ${h(e.nome)}"${i < r.ex.length - 1 ? '' : ' disabled'}>${svg(I.baixo)}</button><button class="perigo" data-a="tirar:${i}" aria-label="Tirar ${h(e.nome)}">${svg(I.x)}</button></div>`; }).join('')}</div>` : '<p class="sub">Nenhum exercício ainda.</p>'}
       <button class="botao texto" data-a="addEx">${svg(I.mais, 22, 2.6)}Adicionar exercício</button>${r.novo ? '' : '<button class="botao texto perigo" data-a="excluirTreino">Excluir treino</button>'}</div>
@@ -230,7 +231,7 @@ function duracao(t, ex) {
 }
 function cartaoTreino(t, i, a) {
   const u = D.sessoes.filter((s) => s.treinoId === t.id).pop();
-  return `<button class="treino" data-a="${a}:${t.id}"><span class="r">${LETRA(i)}</span><span><strong>${h(t.nome)}</strong><span class="sub">${nomesDias(t.dias)}<br>${plural(t.ex.length, 'exercício', 'exercícios')}${u ? ', último ' + curta(u.ini) : ''}</span></span>${svg(I.seta)}</button>`;
+  return `<button class="treino" data-a="${a}:${t.id}"><span class="r">${h(letras()[t.id])}</span><span><strong>${h(t.nome)}</strong><span class="sub">${nomesDias(t.dias)}<br>${plural(t.ex.length, 'exercício', 'exercícios')}${u ? ', último ' + curta(u.ini) : ''}</span></span>${svg(I.seta)}</button>`;
 }
 function grafico(id) {
   let p = D.sessoes.map((s) => { const e = s.ex.find((x) => x.exId === id && x.series.length); if (!e) return null; const l = e.series.some((q) => !leve(q)) ? e.series.filter((q) => !leve(q)) : e.series; return { t: s.ini, kg: maior(l), reps: Math.max(...l.map((q) => q.reps)) }; }).filter(Boolean);
@@ -263,10 +264,12 @@ function folhaSr() {
   if (f) f.innerHTML = html; else folha(html);
 }
 
+const letraLivre = () => letras(porDia([...D.treinos.filter((t) => t.id !== rasc.id), { ...rasc, letra: '' }]))[rasc.id];
+
 // ---------- ações ----------
 function comecar(id) {
   const t = treino(id);
-  D.atual = { treinoId: id, letra: LETRA(D.treinos.indexOf(t)), nome: t.nome, ini: Date.now(), i: 0, descFim: 0, descTot: 0, sens: '', nota: '', ex: t.ex.map((i) => { const e = D.exercicios[i]; return { exId: i, kg: cargaDe(e), reps: e.repsMax || e.reps, feitas: [] }; }) };
+  D.atual = { treinoId: id, letra: letras()[id], nome: t.nome, ini: Date.now(), i: 0, descFim: 0, descTot: 0, sens: '', nota: '', ex: t.ex.map((i) => { const e = D.exercicios[i]; return { exId: i, kg: cargaDe(e), reps: e.repsMax || e.reps, feitas: [] }; }) };
   D.atual.ex.forEach(preparar);
   salvar(); pilha = [{ n: 'hoje' }]; tela = { n: 'treino' }; desenhar(true);
 }
@@ -315,9 +318,10 @@ const ACOES = {
   pegar(id) { rasc.ex.push(id); voltar(); },
   salvarEdicao() {
     const r = rasc; r.nome = r.nome.trim(); if (!r.nome) { avisar('Dê um nome ao treino'); return $('[data-c=nomeTreino]').focus(); }
-    const t = { id: r.id, nome: r.nome, dias: r.dias, ex: r.ex }, i = D.treinos.findIndex((x) => x.id === r.id);
+    const t = { id: r.id, nome: r.nome, dias: [...r.dias].sort((a, b) => a - b), ex: r.ex, ...(limpaLetra(r.letra || '') ? { letra: limpaLetra(r.letra) } : {}) }, i = D.treinos.findIndex((x) => x.id === r.id);
     if (i < 0) D.treinos.push(t); else D.treinos[i] = t;
-    gravar(false); voltar(); avisar(t.ex.length ? 'Treino salvo' : 'Salvo, mas ainda sem exercícios');
+    D.treinos = porDia(D.treinos); const igual = t.letra && D.treinos.find((x) => x.id !== t.id && x.letra === t.letra);
+    gravar(false); voltar(); avisar(igual ? `Salvo. ${igual.nome} também usa a letra ${t.letra}` : t.ex.length ? 'Treino salvo' : 'Salvo, mas ainda sem exercícios');
   },
   excluirTreino() { confirmar('Excluir treino?', 'O histórico dos treinos já feitos continua.', 'Excluir', () => { D.treinos = D.treinos.filter((t) => t.id !== rasc.id); gravar(false); voltar(); }); },
   novoEx: () => { const pegar = tela.pegar; novoEx(); tela.pegar = pegar; },
@@ -393,7 +397,7 @@ document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !$('#f
 document.addEventListener('focusin', (ev) => { if (ev.target.matches('.passo input,.faixa input')) ev.target.select(); });
 document.addEventListener('input', (ev) => {
   const c = ev.target.dataset.c, v = ev.target.value; if (!c) return;
-  if (c === 'nota') { D.atual.nota = v; salvar(); } else if (c === 'nomeTreino') rasc.nome = v; else if (c === 'obs') rascEx.obs = v;
+  if (c === 'nota') { D.atual.nota = v; salvar(); } else if (c === 'nomeTreino') rasc.nome = v; else if (c === 'letraTreino') rasc.letra = v; else if (c === 'obs') rascEx.obs = v;
   else if (c === 'nomeEx') { rascEx.nome = v; crescer(); sugerir(v); if (rascEx.foto === undefined) { const n = blocoFoto(), q = $('#fotoex'); if (q.dataset.f !== fotoAtual()) { q.dataset.f = fotoAtual(); q.innerHTML = n; } } }
   else if (c === 'repsDe') rascEx.reps = v; else if (c === 'repsAte') rascEx.repsMax = v;
   else if (c === 'srDe') rascEx.lista[srEd].reps = v; else if (c === 'srAte') rascEx.lista[srEd].repsMax = v;
