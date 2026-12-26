@@ -104,7 +104,7 @@ h2{font-size:18px;font-weight:700}
 .opcoes [aria-pressed=true],.fichas [aria-pressed=true]{background:var(--sel);color:var(--sel-t)}
 .fichas{display:flex;gap:6px;overflow-x:auto;margin:0 -20px;padding:0 20px;scrollbar-width:none}
 .fichas::-webkit-scrollbar{display:none}
-.fichas button{flex-shrink:0;padding:0 14px;white-space:nowrap;max-width:260px;display:block;overflow:hidden;text-overflow:ellipsis}
+.fichas button{flex-shrink:0;padding:6px 14px;max-width:260px;line-height:1.2;overflow-wrap:anywhere}
 .campo{display:flex;flex-direction:column;gap:8px;font-weight:600}
 .campo input,.campo textarea{height:54px;width:100%;padding:0 16px;border:1px solid var(--borda);border-radius:14px;background:var(--cartao);font-weight:500;-webkit-user-select:text;user-select:text;-webkit-appearance:none;appearance:none}
 .letra{display:flex;align-items:center;justify-content:space-between;gap:14px;font-weight:600;background:var(--cartao);border-radius:20px;padding:12px 16px}
@@ -112,7 +112,8 @@ h2{font-size:18px;font-weight:700}
 .letra input{width:64px;height:54px;flex-shrink:0;border:1px solid var(--borda);border-radius:14px;background:var(--botao);text-align:center;text-transform:uppercase;font:800 28px BarlowC;-webkit-user-select:text;user-select:text;-webkit-appearance:none;appearance:none}
 .letra input::placeholder{color:var(--cinza);opacity:.75}
 .campo input.grande{font:700 25px BarlowC}
-.campo textarea.grande{font:700 25px/1.15 BarlowC;padding:12px 16px;min-height:54px;resize:none;overflow:hidden;display:block}
+.campo textarea{padding:14px 16px;line-height:1.35;min-height:54px;resize:none;overflow:hidden;display:block}
+.campo textarea.grande{font:700 25px/1.15 BarlowC;padding:12px 16px}
 .faixa{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .faixa input{width:64px;height:46px;border:1px solid var(--borda);border-radius:12px;background:var(--botao);text-align:center;font:700 25px BarlowC;padding:0;-webkit-appearance:none;appearance:none}
 .faixa b{font:700 25px BarlowC}

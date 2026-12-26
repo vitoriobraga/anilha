@@ -18,7 +18,7 @@ function desenhar(nova) {
   crescer(); tique(); telaAcesa();
 }
 // O campo do nome cresce para mostrar o nome inteiro
-function crescer() { const t = $('textarea'); if (t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; } }
+function crescer() { document.querySelectorAll('textarea').forEach((t) => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; }); }
 function gravar(d) { if (!salvar()) avisar('Não consegui salvar. Faça um backup em Ajustes.'); if (d !== false) desenhar(); }
 let tAviso; function avisar(t) { const a = $('#aviso'); a.textContent = t; a.classList.add('on'); clearTimeout(tAviso); tAviso = setTimeout(() => a.classList.remove('on'), 2600); }
 let focoAntes = null;
@@ -157,7 +157,7 @@ const TELAS = {
       <div class="forte numeros"><div><b>${min}</b><span class="sub">${min === 1 ? 'minuto' : 'minutos'}</span></div><div><b>${ex.length}</b><span class="sub">${ex.length === 1 ? 'exercício' : 'exercícios'}</span></div><div><b>${ns}</b><span class="sub">${ns === 1 ? 'série' : 'séries'}</span></div></div>
       ${sub.length ? `<div class="cartao" style="padding-top:16px"><h2>Você subiu a carga</h2>${sub.map((r) => `<div class="linha"><span>${h(r.e.nome)}</span><span class="subiu">${num(r.de)}${svg(I.vai, 18, 2)}<b>${num(r.a)} kg</b></span></div>`).join('')}</div>` : ''}
       <div class="bloco"><h2>Como foi?</h2>${opcoes(3, ['Leve', 'Bom', 'Pesado'], (t) => A.sens === t, 'sens')}</div>
-      <label class="campo">Anotação<input data-c="nota" value="${h(A.nota)}" placeholder="Ex.: ombro direito incomodou" maxlength="300" enterkeyhint="done"></label></div>
+      <label class="campo">Anotação<textarea data-c="nota" rows="1" placeholder="Ex.: ombro direito incomodou" enterkeyhint="done">${h(A.nota)}</textarea></label></div>
       <div class="pe"><button class="botao amarelo" data-a="salvarTreino">Salvar treino</button><button class="botao texto perigo" data-a="descartar">Descartar treino</button></div>`;
   },
   treinos() {
@@ -166,7 +166,7 @@ const TELAS = {
   },
   editar() {
     const r = rasc;
-    return topo('Meus treinos') + `<div class="tela" style="gap:16px"><label class="campo">Nome do treino<input class="grande" data-c="nomeTreino" value="${h(r.nome)}" placeholder="Ex.: Costas e bíceps" maxlength="40" enterkeyhint="done"></label>
+    return topo('Meus treinos') + `<div class="tela" style="gap:16px"><label class="campo">Nome do treino<textarea class="grande" data-c="nomeTreino" rows="1" placeholder="Ex.: Costas e bíceps" autocomplete="off" enterkeyhint="done">${h(r.nome)}</textarea></label>
       <label class="letra"><span>Letra do treino<small>Em branco, o app escolhe pela ordem da semana</small></span><input data-c="letraTreino" value="${h(r.letra || '')}" placeholder="${h(letraLivre())}" maxlength="2" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></label>
       <div class="bloco" style="gap:8px"><b style="font-weight:600">Dias da semana</b>${opcoes(7, DIAS, (_, i) => r.dias.includes(i), 'dia')}</div>
       ${r.ex.length ? `<div class="cartao">${r.ex.map((id, i) => { const e = D.exercicios[id]; return `<div class="ordem"><button data-a="editarEx:${id}">${h(e.nome)}<small style="display:block;font-weight:500;font-size:14px;color:var(--cinza)">${meta(e)}${e.lista ? '' : ', descanso ' + mmss(e.descanso)}</small></button><button data-a="mover:${i}:-1" aria-label="Subir ${h(e.nome)}"${i ? '' : ' disabled'}>${svg(I.cima)}</button><button data-a="mover:${i}:1" aria-label="Descer ${h(e.nome)}"${i < r.ex.length - 1 ? '' : ' disabled'}>${svg(I.baixo)}</button><button class="perigo" data-a="tirar:${i}" aria-label="Tirar ${h(e.nome)}">${svg(I.x)}</button></div>`; }).join('')}</div>` : '<p class="sub">Nenhum exercício ainda.</p>'}
@@ -186,7 +186,7 @@ const TELAS = {
       <div class="bloco" style="gap:8px"><b style="font-weight:600">Equipamento</b>${opcoes(4, EQUIP, (t) => t === r.equip, 'equip', true)}</div>
       <div class="bloco" style="gap:8px"><b style="font-weight:600">Séries</b>${opcoes(2, ['Todas iguais', 'Cada uma diferente'], (_, i) => !!i === !!r.lista, 'modoSeries')}
       ${r.lista ? `<div class="cartao">${r.lista.map((s, i) => `<button class="linha sr" data-a="folhaSr:${i}"><i class="c">${i + 1}</i><span>${TIPOS[s.tipo]}<small>${s.descanso ? 'Descanso ' + mmss(s.descanso) : 'Sem descanso'}</small></span><b class="c">${repsTxt(s)}${s.reps ? ' reps' : ''}</b>${svg(I.seta)}</button>`).join('')}</div>${r.lista.length < 20 ? `<button class="botao texto" data-a="maisSr">${svg(I.mais, 22, 2.6)}Adicionar série</button>` : ''}` : `<div class="cartao">${conta2('Séries', 'fs', r.series)}<div class="linha"><span>Repetições<small>Ex.: 8-12 ou só 10</small></span><span class="faixa"><input data-c="repsDe" inputmode="numeric" autocomplete="off" maxlength="3" aria-label="Repetições, de" value="${r.reps ?? ''}"><b>-</b><input data-c="repsAte" inputmode="numeric" autocomplete="off" maxlength="3" aria-label="Repetições, até" value="${r.repsMax ?? ''}"></span></div>${conta2('Descanso', 'fd', mmss(r.descanso))}</div>`}</div>
-      <label class="campo">Observação<input data-c="obs" value="${h(r.obs)}" placeholder="Ex.: banco na altura 4" maxlength="120" enterkeyhint="done"></label>${r.id ? '<button class="botao texto perigo" data-a="excluirEx">Excluir exercício</button>' : ''}</div>
+      <label class="campo">Observação<textarea data-c="obs" rows="1" placeholder="Ex.: banco na altura 4" enterkeyhint="done">${h(r.obs)}</textarea></label>${r.id ? '<button class="botao texto perigo" data-a="excluirEx">Excluir exercício</button>' : ''}</div>
       <div class="pe"><button class="botao acao" data-a="salvarEx">Salvar exercício</button></div>`;
   },
   galeria(t) {
@@ -397,6 +397,7 @@ document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !$('#f
 document.addEventListener('focusin', (ev) => { if (ev.target.matches('.passo input,.faixa input')) ev.target.select(); });
 document.addEventListener('input', (ev) => {
   const c = ev.target.dataset.c, v = ev.target.value; if (!c) return;
+  if (ev.target.matches('textarea')) crescer();
   if (c === 'nota') { D.atual.nota = v; salvar(); } else if (c === 'nomeTreino') rasc.nome = v; else if (c === 'letraTreino') rasc.letra = v; else if (c === 'obs') rascEx.obs = v;
   else if (c === 'nomeEx') { rascEx.nome = v; crescer(); sugerir(v); if (rascEx.foto === undefined) { const n = blocoFoto(), q = $('#fotoex'); if (q.dataset.f !== fotoAtual()) { q.dataset.f = fotoAtual(); q.innerHTML = n; } } }
   else if (c === 'repsDe') rascEx.reps = v; else if (c === 'repsAte') rascEx.repsMax = v;
