@@ -1,7 +1,7 @@
 // Dados do Anilha: tudo fica só no aparelho (localStorage).
-const VERSAO = '1.3.1';
+const VERSAO = '1.4.0';
 const CHAVE = 'anilha';
-const VAZIO = () => ({ v: 1, ajustes: { tema: 'escuro', som: true, tela: true, backup: null }, exercicios: {}, treinos: [], sessoes: [], atual: null });
+const VAZIO = () => ({ v: 1, ajustes: { tema: 'escuro', som: true, tela: true, backup: null }, perfil: { nome: '', nasc: '', peso: null, altura: null, foto: '' }, exercicios: {}, treinos: [], sessoes: [], atual: null });
 const MUSCULOS = ['Peito', 'Costas', 'Ombros', 'Bíceps', 'Tríceps', 'Pernas', 'Glúteos', 'Abdome'];
 const EQUIP = ['Barra', 'Halter', 'Máquina', 'Corpo'];
 const PASSO = { Barra: 2.5, Halter: 1, Máquina: 5, Corpo: 1 };
@@ -23,30 +23,42 @@ const limpaLetra = (s) => [...s.toUpperCase().replace(/[^\p{L}\p{N}]/gu, '')].sl
 function letras(l = D.treinos) { const usadas = new Set(l.map((t) => t.letra).filter(Boolean)), m = {}; let i = 0; for (const t of l) { if (t.letra) { m[t.id] = t.letra; continue; } while (usadas.has(LETRA(i))) i++; m[t.id] = LETRA(i++); } return m; }
 const LETRA = (i) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[i] || String(i + 1);
 
-// Tipos de série. As leves não contam nas séries da semana; nas livres dá para deixar as repetições em branco (máximo).
-const TIPOS = { aquec: 'Aquecimento', recon: 'Reconhecimento', normal: 'Normal', falha: 'Até a falha', drop: 'Drop-set', pausa: 'Rest-pause' };
-const LEVES = ['aquec', 'recon'], LIVRES = ['falha', 'drop', 'pausa'];
+// Tipos de série. As leves não contam nas séries da semana.
+const TIPOS = { aquec: 'Aquecimento', recon: 'Reconhecimento', feeder: 'Feeder', normal: 'Normal', top: 'Top set', back: 'Back-off', falha: 'Até a falha', drop: 'Drop-set', pausa: 'Rest-pause' };
+const LEVES = ['aquec', 'recon', 'feeder'], MAXIMO = ['falha', 'drop', 'pausa'];
 const leve = (s) => LEVES.includes(s.tipo);
-const faixaSerie = (s) => (LIVRES.includes(s.tipo) && !(+s.reps >= 1) && !(+s.repsMax >= 1) ? { reps: null, repsMax: null } : faixa(s.reps, s.repsMax));
 
-// Repetições: um número (10) ou uma faixa (8-12). Sem faixa, repsMax é null.
+// Repetições: um número (10), uma faixa (8-12) ou livre (reps null: no feeling). Sem faixa, repsMax é null.
 function faixa(a, b) {
   const i = (v) => { const x = Math.round(+v); return Number.isFinite(x) && x >= 1 ? Math.min(x, 999) : null; };
-  a = i(a); b = i(b); if (!a && !b) return { reps: 10, repsMax: null }; if (!a || !b || a === b) return { reps: a || b, repsMax: null };
+  a = i(a); b = i(b); if (!a && !b) return { reps: null, repsMax: null }; if (!a || !b || a === b) return { reps: a || b, repsMax: null };
   return { reps: Math.min(a, b), repsMax: Math.max(a, b) };
 }
-const repsTxt = (s) => (s.reps ? s.reps + (s.repsMax ? '-' + s.repsMax : '') : 'máx.');
+const repsTxt = (s) => (s.reps ? s.reps + (s.repsMax ? '-' + s.repsMax : '') : MAXIMO.includes(s.tipo) ? 'máx.' : 'livre');
 // Séries de um exercício. "lista" existe quando cada série é diferente; sem ela, todas são iguais.
 const seriesDe = (e) => e.lista || Array.from({ length: e.series }, () => ({ tipo: 'normal', reps: e.reps, repsMax: e.repsMax, descanso: e.descanso }));
-const metaCurta = (e) => (e.lista ? e.series + (e.series === 1 ? ' série' : ' séries') : e.series + ' × ' + repsTxt(e));
-const meta = (e) => metaCurta(e) + (e.lista ? ': ' + e.lista.map(repsTxt).join(', ') : '');
+const metaCurta = (e) => (e.lista || !e.reps ? e.series + (e.series === 1 ? ' série' : ' séries') : e.series + ' × ' + repsTxt(e));
+const meta = (e) => metaCurta(e) + (seriesDe(e).every((s) => repsTxt(s) === 'livre') ? ', reps livres' : e.lista ? ': ' + e.lista.map(repsTxt).join(', ') : '');
+// Idade a partir do nascimento (AAAA-MM-DD); null se a data não serve. A idade se atualiza sozinha.
+function idade(s) {
+  const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ''); if (!m) return null;
+  const h = new Date(), n = new Date(+m[1], m[2] - 1, +m[3]); if (n.getMonth() !== m[2] - 1 || n > h) return null;
+  const a = h.getFullYear() - n.getFullYear() - (h.getMonth() < n.getMonth() || (h.getMonth() === n.getMonth() && h.getDate() < n.getDate()) ? 1 : 0); return a <= 120 ? a : null;
+}
+// Dias até o próximo aniversário (0 = hoje)
+function faltaAniversario(s) {
+  const h = new Date(), [, m, d] = s.split('-').map(Number), z = (a) => Date.UTC(a, m - 1, d), hj = Date.UTC(h.getFullYear(), h.getMonth(), h.getDate());
+  return Math.round(((z(h.getFullYear()) >= hj ? z(h.getFullYear()) : z(h.getFullYear() + 1)) - hj) / 864e5);
+}
 // Confere e arruma dados vindos do aparelho ou de um backup. Devolve null se não for do Anilha.
 function arrumar(x) {
   if (!x || typeof x !== 'object' || x.v !== 1 || !Array.isArray(x.treinos) || !Array.isArray(x.sessoes) || !x.exercicios || typeof x.exercicios !== 'object') return null;
   const n = (v, p, min = 0) => (Number.isFinite(+v) && v !== null && v !== '' ? Math.max(min, +v) : p), t = (v) => String(v ?? '');
   const d = VAZIO(), a = x.ajustes || {};
   d.ajustes = { tema: a.tema === 'claro' ? 'claro' : 'escuro', som: a.som !== false, tela: a.tela !== false, backup: a.backup ? n(a.backup, null) : null };
-  const cada = (l) => (Array.isArray(l) ? l.filter(Boolean).slice(0, 20).map((s) => { const q = { tipo: Object.hasOwn(TIPOS, s.tipo) ? s.tipo : 'normal', reps: s.reps, repsMax: s.repsMax }; return { tipo: q.tipo, ...faixaSerie(q), descanso: n(s.descanso, 60) }; }) : []);
+  const p = x.perfil || {}, medida = (v, a, b) => (+v >= a && +v <= b ? +v : null);
+  d.perfil = { nome: t(p.nome), nasc: idade(p.nasc) === null ? '' : p.nasc, peso: medida(p.peso, 20, 400), altura: medida(p.altura, 80, 250), foto: /^m:\w+$/.test(p.foto) ? p.foto : '' };
+  const cada = (l) => (Array.isArray(l) ? l.filter(Boolean).slice(0, 20).map((s) => { return { tipo: Object.hasOwn(TIPOS, s.tipo) ? s.tipo : 'normal', ...faixa(s.reps, s.repsMax), descanso: n(s.descanso, 60) }; }) : []);
   for (const [id, e] of Object.entries(x.exercicios)) {
     if (!e || !e.nome || !/^\w+$/.test(id)) continue;
     d.exercicios[id] = { id, nome: t(e.nome), musculo: MUSCULOS.includes(e.musculo) ? e.musculo : 'Peito', equip: EQUIP.includes(e.equip) ? e.equip : 'Máquina', series: n(e.series, 3, 1), ...faixa(e.reps, e.repsMax), descanso: n(e.descanso, 60), obs: t(e.obs) };
@@ -59,7 +71,7 @@ function arrumar(x) {
     ex: (s.ex || []).filter(Boolean).map((e) => ({ exId: t(e.exId), nome: t(e.nome), musculo: t(e.musculo), equip: t(e.equip), series: series(e.series) })) })).sort((p, q) => p.ini - q.ini);
   const u = x.atual;
   if (u && +u.ini && Array.isArray(u.ex)) {
-    const ex = u.ex.filter((e) => e && d.exercicios[e.exId]).map((e) => ({ exId: e.exId, kg: n(e.kg, 0), reps: n(e.reps, 10, 1), feitas: series(e.feitas) }));
+    const ex = u.ex.filter((e) => e && d.exercicios[e.exId]).map((e) => ({ exId: e.exId, kg: n(e.kg, 0), reps: n(e.reps, 0), feitas: series(e.feitas) }));
     if (ex.length) d.atual = { treinoId: t(u.treinoId), letra: t(u.letra).slice(0, 2), nome: t(u.nome), ini: +u.ini, i: Math.min(n(u.i, 0), ex.length - 1), ex, descFim: n(u.descFim, 0), descTot: n(u.descTot, 0), sens: t(u.sens), nota: t(u.nota) };
   }
   return d;
@@ -91,10 +103,12 @@ function ultima(exId) {
   for (let i = D.sessoes.length - 1; i >= 0; i--) { const e = D.sessoes[i].ex.find((x) => x.exId === exId && x.series.length); if (e) return e.series; }
   return null;
 }
+// reps 0 = série feita sem contar as repetições
 function textoSeries(l, equip) {
   if (!l || !l.length) return '';
-  if (l.every((s) => s.kg === l[0].kg)) return (equip === 'Corpo' && !l[0].kg ? '' : num(l[0].kg) + ' kg × ') + l.map((s) => s.reps).join(', ') + (equip === 'Corpo' && !l[0].kg ? ' repetições' : '');
-  return l.map((s) => num(s.kg) + ' × ' + s.reps).join(', ');
+  const corpo = equip === 'Corpo' && !l[0].kg, sem = l.every((s) => !s.reps), ns = l.length + (l.length === 1 ? ' série' : ' séries');
+  if (l.every((s) => s.kg === l[0].kg)) return (corpo ? '' : num(l[0].kg) + ' kg' + (sem ? ', ' : ' × ')) + (sem ? ns : l.map((s) => s.reps || '–').join(', ') + (corpo ? ' repetições' : ''));
+  return l.map((s) => num(s.kg) + (s.reps ? ' × ' + s.reps : ' kg')).join(', ');
 }
 // Anilhas de cada lado, da maior para a menor. A carga é só a soma das anilhas, sem contar a barra.
 function anilhas(kg) {

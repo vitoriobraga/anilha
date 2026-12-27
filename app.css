@@ -30,9 +30,25 @@ svg{display:block;flex-shrink:0}
 .volta{display:flex;align-items:center;gap:2px;height:48px;padding:0 10px 0 8px;font-weight:600}
 .relogio{font:700 22px BarlowC;font-variant-numeric:tabular-nums}
 .pe{flex-shrink:0;display:flex;flex-direction:column;gap:10px;padding:10px 20px calc(14px + env(safe-area-inset-bottom))}
-nav{flex-shrink:0;display:grid;grid-template-columns:repeat(3,1fr);background:var(--cartao);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
-nav button{height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:600;color:var(--cinza)}
-nav [aria-current]{color:var(--tinta);font-weight:700}
+.tela:last-child{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+#folha.lado{align-items:stretch;justify-content:flex-end}
+#folha.lado>div{width:min(84vw,340px);max-height:none;border-radius:24px 0 0 24px;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(18px + env(safe-area-inset-bottom));animation:lado .22s ease-out;gap:12px}
+#folha .icone{margin:0;align-self:flex-end}
+@keyframes lado{from{transform:translateX(100%)}}
+.quem{display:flex;align-items:center;gap:14px;text-align:left;padding:14px;border-radius:20px;background:var(--cartao);width:100%}
+.quem>span:last-child{min-width:0}
+.quem strong{display:block;font:700 25px/1.05 BarlowC;overflow-wrap:anywhere}
+.rosto{width:64px;height:64px;border-radius:50%;overflow:hidden;background:var(--redondo);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.rosto img{width:100%;height:100%;object-fit:cover}
+.itens{display:flex;flex-direction:column;gap:4px}
+.itens button{display:flex;align-items:center;gap:16px;min-height:58px;padding:0 16px;border-radius:16px;font-size:18px;font-weight:600;text-align:left}
+.itens [aria-current]{background:var(--sel);color:var(--sel-t);font-weight:700}
+.quem[aria-current]{outline:2px solid var(--borda)}
+.eu{display:flex;flex-direction:column;align-items:center;gap:10px;align-self:center;font-weight:600;color:var(--azul);padding:4px 16px;border-radius:16px}
+.eu .rosto{width:124px;height:124px}.eu .rosto svg{width:58px;height:58px}
+.par{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+input[type=date]{min-width:0;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
 h1{font:800 40px/1 BarlowC;letter-spacing:-.3px;overflow-wrap:anywhere}
 h2{font-size:18px;font-weight:700}
 .sub{font-size:15px;color:var(--cinza)}
