@@ -6,15 +6,16 @@ const I = { menu: 'M4 7h16M4 12h16M4 17h16', perfil: 'M12 12a4 4 0 1 0 0-8 4 4 0
 
 // ---------- navegação ----------
 let tela = { n: 'hoje' }, pilha = [], rasc = null, rascEx = null, evo = null;
-function ir(n, p = {}) { pilha.push(tela); tela = { n, ...p }; desenhar(true); }
-function raiz(n) { pilha = []; tela = { n }; desenhar(true); }
-function voltar() { tela = pilha.pop() || { n: 'hoje' }; desenhar(true); }
+function ir(n, p = {}) { pilha.push(tela); tela = { n, ...p }; desenhar('vai'); }
+function raiz(n) { pilha = []; tela = { n }; desenhar('raiz'); }
+function voltar() { tela = pilha.pop() || { n: 'hoje' }; desenhar('volta'); }
 function desenhar(nova) {
   const app = $('#app'), antes = $('.tela', app), y = antes ? antes.scrollTop : 0;
   document.documentElement.dataset.tema = D.ajustes.tema;
+  app.dataset.anim = nova || ''; // vai, volta ou raiz: o sentido da animação da tela (app.css)
   app.innerHTML = TELAS[tela.n](tela);
   const t = $('.tela', app);
-  if (t) { if (nova) t.classList.add('nova'); else t.scrollTop = y; }
+  if (t) { if (!nova) t.scrollTop = y; }
   crescer(); tique(); telaAcesa();
 }
 // O campo do nome cresce para mostrar o nome inteiro
@@ -22,8 +23,21 @@ function crescer() { document.querySelectorAll('textarea').forEach((t) => { t.st
 function gravar(d) { if (!salvar()) avisar('Não consegui salvar. Faça um backup em Ajustes.'); if (d !== false) desenhar(); }
 let tAviso; function avisar(t) { const a = $('#aviso'); a.textContent = t; a.classList.add('on'); clearTimeout(tAviso); tAviso = setTimeout(() => a.classList.remove('on'), 2600); }
 let focoAntes = null;
-function folha(html, lado = '') { focoAntes = document.activeElement; const f = $('#folha'); f.className = lado; f.innerHTML = `<div role="dialog" aria-modal="true">${html}</div>`; f.hidden = false; }
-function fechar() { $('#folha').hidden = true; $('#folha').innerHTML = ''; if (srEd !== null) { srEd = null; arrumarLista(); desenhar(); } if (focoAntes && focoAntes.isConnected) focoAntes.focus({ preventScroll: true }); }
+const semAnim = matchMedia('(prefers-reduced-motion:reduce)');
+function folha(html, lado = '') { focoAntes = document.activeElement; const f = $('#folha'); f.className = 'folha ' + lado; f.removeAttribute('style'); f.innerHTML = `<div role="dialog" aria-modal="true">${html}</div>`; f.hidden = false; }
+// Fecha na hora; quem sai deslizando é uma cópia que não recebe toques
+function fechar() {
+  const f = $('#folha'), p = f.firstElementChild;
+  if (p && !f.hidden && !semAnim.matches) {
+    const lado = f.classList.contains('lado'), de = getComputedStyle(p).transform, fundo = getComputedStyle(f).backgroundColor, y = p.scrollTop, g = document.createElement('div');
+    g.className = f.className + ' sai'; g.setAttribute('aria-hidden', 'true'); g.append(p); document.body.append(g); p.scrollTop = y;
+    const o = { duration: lado ? 260 : 230, easing: 'cubic-bezier(.32,0,.4,1)', fill: 'forwards' };
+    p.animate([{ transform: de === 'none' ? 'translate(0)' : de }, { transform: lado ? 'translateX(-105%)' : 'translateY(100%)' }], o);
+    g.animate([{ backgroundColor: fundo }, { backgroundColor: 'rgba(0,0,0,0)' }], o); setTimeout(() => g.remove(), o.duration + 20);
+  }
+  f.hidden = true; f.innerHTML = ''; f.removeAttribute('style');
+  if (srEd !== null) { srEd = null; arrumarLista(); desenhar(); } if (focoAntes && focoAntes.isConnected) focoAntes.focus({ preventScroll: true });
+}
 let aoConfirmar = null, srEd = null;
 function confirmar(titulo, texto, sim, fn, perigo = true) {
   aoConfirmar = fn;
@@ -33,7 +47,7 @@ function confirmar(titulo, texto, sim, fn, perigo = true) {
 // ---------- pedaços ----------
 // Telas do menu lateral. Função nova: criar a tela em TELAS e colocar uma linha aqui.
 const MENU = [['hoje', 'Hoje', 'halter'], ['treinos', 'Treinos', 'lista'], ['evolucao', 'Evolução', 'sobe'], ['ajustes', 'Ajustes', 'ajustes']];
-const cabeca = (t, sub = '') => `<div class="cabeca"><div>${sub ? `<span class="sub">${sub}</span>` : ''}<h1>${h(t)}</h1></div><button class="icone" data-a="menu" aria-label="Menu">${svg(I.menu, 26, 2.4)}</button></div>`;
+const barra = (t, sub) => `<div class="topo raiz"><button class="icone" data-a="menu" aria-label="Menu">${svg(I.menu, 26, 2.4)}</button>${sub ? `<span class="sub">${sub}</span>` : `<h1>${h(t)}</h1>`}</div>`;
 const rosto = () => { const q = quadros(D.perfil.foto); return `<span class="rosto">${q.length ? `<img src="${q[0]}" alt="">` : svg(I.perfil, 30, 1.9)}</span>`; };
 const resumoPerfil = () => { const p = D.perfil, i = idade(p.nasc); return [i === null ? '' : plural(i, 'ano', 'anos'), p.peso ? num(p.peso) + ' kg' : '', p.altura ? metros(p.altura) + ' m' : ''].filter(Boolean).join(', '); };
 const metros = (cm) => (cm / 100).toFixed(2).replace('.', ',');
@@ -48,7 +62,7 @@ const treino = (id) => D.treinos.find((t) => t.id === id);
 // A carga só existe depois que a pessoa faz o exercício: vem do último treino
 function cargaDe(e) { const u = ultima(e.id); return u ? maior(u) : 0; }
 const plano = (e, m = meta) => m(e) + (cargaDe(e) ? `, ${num(cargaDe(e))} kg` : '');
-const descansoHtml = () => D.atual && D.atual.descFim ? '<div class="descanso" id="desc"><span>Descanso<b></b></span><span><button data-a="mais30">+30 s</button><button data-a="pular">Pular</button></span><i></i></div>' : '';
+const descansoHtml = () => D.atual && D.atual.descFim ? '<div class="descanso" id="desc"><span>Descanso<b></b></span><span><button data-a="mais30">+30 s</button><button data-a="pular">Pular</button></span><i style="width:' + Math.max(0, Math.min(100, (D.atual.descFim - Date.now()) / 10 / D.atual.descTot)) + '%"></i></div>' : '';
 
 // ---------- fotos ----------
 // g:nome = foto pronta (dois quadros que se alternam); m:id = foto da pessoa, guardada no aparelho (IndexedDB)
@@ -109,7 +123,7 @@ const TELAS = {
       miolo = `<div class="vazio"><h2>${feitosHoje.length ? 'Bom trabalho hoje' : 'Hoje não tem treino marcado'}</h2><p class="sub">${prox ? `Próximo: ${h(prox.t.nome)}, ${prox.k === 1 ? 'amanhã' : prox.k === 7 ? 'daqui a uma semana' : DIAS_L[(dow + prox.k) % 7]}.` : 'Escolha os dias de cada treino para o app avisar aqui.'}</p></div>`;
     }
     const lembra = D.sessoes.length >= 3 && Date.now() - (D.ajustes.backup || D.sessoes[0].ini) > 14 * 864e5;
-    return `<div class="tela">${cabeca(titulo, longa(agora))}
+    return `${barra('', longa(agora))}<div class="tela"><h1>${h(titulo)}</h1>
       ${novaVersao ? '<div class="novidade"><span>Tem uma versão nova do Anilha</span><button data-a="atualizar">Atualizar</button></div>' : ''}
       ${dadosRuins ? '<div class="novidade"><span>Não consegui ler os treinos salvos. Se tiver um backup, restaure em Ajustes.</span></div>' : ''}
       <div class="semana">${semana}</div>${miolo}
@@ -129,11 +143,10 @@ const TELAS = {
     const A = D.atual, x = A.ex[A.i], e = D.exercicios[x.exId], f = x.feitas.length, ok = pronto(x), u = ultima(e.id), tot = Math.max(e.series, f + (tela.extra && ok ? 1 : 0)), faz = !ok || tela.extra, pl = seriesDe(e), ag = pl[f], mi = mini(e.foto, true);
     let vis, aj, dica;
     if (e.equip === 'Barra') {
-      const a = anilhas(x.kg), M = { 25: ['#E0383F', 104, 15], 20: ['#2F78D0', 104, 14], 15: ['#FFC61A', 88, 12], 10: ['#24A35A', 72, 11], 5: ['#F4F5F7', 52, 9], 2.5: ['#8C95A1', 40, 8], 1.25: ['#B9C0CA', 30, 6] };
-      const lar = a.l.length > 6 ? .6 : 1;
-      dica = 'De cada lado da barra'; aj = !x.kg ? 'Coloque a carga' : a.l.length ? [...new Set(a.l)].map((p) => { const n = a.l.filter((q) => q === p).length; return (n > 1 ? n + '×' : '') + num(p); }).join(' + ') + ' kg' : '';
-      if (a.sobra) aj +=  `<br><span class="sub" style="font-family:Barlow">faltam ${num(a.sobra)} kg</span>`;
-      vis = `<div class="pecas"><i style="width:28px;height:8px;background:#8C95A1"></i><i style="width:7px;height:26px;background:#8C95A1"></i>${a.l.map((p) => `<i style="width:${M[p][2] * lar}px;height:${M[p][1]}px;background:${M[p][0]}"></i>`).join('')}<i style="width:20px;height:10px;background:#8C95A1"></i></div>`;
+      // Só o total de cada lado, sem separar em anilhas; o desenho é uma peça só, que cresce com a carga
+      const lado = x.kg / 2, g = Math.min(1, lado / 100);
+      dica = 'De cada lado da barra'; aj = x.kg ? num(lado) + ' kg' : 'Coloque a carga';
+      vis = `<div class="pecas"><i style="width:28px;height:8px;background:#8C95A1"></i><i style="width:7px;height:26px;background:#8C95A1"></i>${x.kg ? `<i style="width:${Math.round(10 + 34 * g)}px;height:${Math.round(44 + 60 * Math.sqrt(g))}px;background:#FFC61A"></i>` : ''}<i style="width:20px;height:10px;background:#8C95A1"></i></div>`;
     } else if (e.equip === 'Halter') {
       dica = 'Halteres'; aj = x.kg ? num(x.kg) + ' kg em cada mão' : 'Coloque a carga';
       vis = '<div class="pecas" style="gap:3px"><i style="width:12px;height:44px;background:#B9C0CA"></i><i style="width:18px;height:64px;background:#F4F5F7"></i><i style="width:44px;height:12px;background:#8C95A1"></i><i style="width:18px;height:64px;background:#F4F5F7"></i><i style="width:12px;height:44px;background:#B9C0CA"></i></div>';
@@ -167,7 +180,7 @@ const TELAS = {
       <div class="pe"><button class="botao amarelo" data-a="salvarTreino">Salvar treino</button><button class="botao texto perigo" data-a="descartar">Descartar treino</button></div>`;
   },
   treinos() {
-    return `<div class="tela" style="gap:14px">${cabeca('Meus treinos')}${D.treinos.map((t, i) => cartaoTreino(t, i, 'editar')).join('') || '<p class="sub">Você ainda não montou nenhum treino.</p>'}
+    return `${barra('Meus treinos')}<div class="tela" style="gap:14px">${D.treinos.map((t, i) => cartaoTreino(t, i, 'editar')).join('') || '<p class="sub">Você ainda não montou nenhum treino.</p>'}
       <button class="botao vazado" data-a="novoTreino">${svg(I.mais, 22, 2.6)}Novo treino</button><div class="cartao">${linha('ir:exercicios', 'Meus exercícios', plural(Object.keys(D.exercicios).length, 'cadastrado', 'cadastrados'))}</div></div>`;
   },
   editar() {
@@ -201,13 +214,13 @@ const TELAS = {
   },
   evolucao() {
     const vistos = new Map(); for (let i = D.sessoes.length - 1; i >= 0; i--) for (const e of D.sessoes[i].ex) if (!vistos.has(e.exId)) vistos.set(e.exId, D.exercicios[e.exId]?.nome || e.nome);
-    if (!vistos.size) return `<div class="tela">${cabeca('Evolução')}<div class="vazio"><h2>Ainda não tem treino salvo</h2><p class="sub">Depois do primeiro treino, aqui aparecem a carga de cada exercício, as séries da semana e o histórico.</p></div></div>`;
+    if (!vistos.size) return `${barra('Evolução')}<div class="tela"><div class="vazio"><h2>Ainda não tem treino salvo</h2><p class="sub">Depois do primeiro treino, aqui aparecem a carga de cada exercício, as séries da semana e o histórico.</p></div></div>`;
     if (!vistos.has(evo)) evo = [...vistos.keys()][0];
     const seg = inicioSemana(Date.now()), cont = {}; let temLeve = false;
     D.sessoes.filter((s) => s.ini >= seg).forEach((s) => s.ex.forEach((e) => { cont[e.musculo] = (cont[e.musculo] || 0) + e.series.filter((q) => !leve(q)).length; if (e.series.some(leve)) temLeve = true; }));
     D.treinos.forEach((t) => t.ex.forEach((i) => { cont[D.exercicios[i].musculo] ||= 0; }));
     const mus = MUSCULOS.filter((m) => m in cont), max = Math.max(1, ...mus.map((m) => cont[m]));
-    return `<div class="tela" style="gap:14px">${cabeca('Evolução')}<div class="fichas">${[...vistos].map(([id, n]) => `<button data-a="evo:${h(id)}" aria-pressed="${id === evo}">${h(n)}</button>`).join('')}</div>${grafico(evo)}
+    return `${barra('Evolução')}<div class="tela" style="gap:14px"><div class="fichas">${[...vistos].map(([id, n]) => `<button data-a="evo:${h(id)}" aria-pressed="${id === evo}">${h(n)}</button>`).join('')}</div>${grafico(evo)}
       <div class="cartao bloco" style="padding:14px 16px 16px"><div><h2>Séries nesta semana</h2>${temLeve ? '<span class="sub">Sem contar aquecimento, reconhecimento e feeder</span>' : ''}</div>${mus.map((m) => `<div class="musc"><span>${m}</span><span><i style="width:${cont[m] / max * 100}%"></i></span><b>${cont[m]}</b></div>`).join('')}</div>
       <div class="bloco" style="gap:8px"><h2>Histórico</h2><div class="cartao">${D.sessoes.slice(-(tela.tudo ? 9999 : 10)).reverse().map((s) => linha('ir:sessao:' + s.id, s.nome, `${curta(s.ini)}, ${Math.max(1, Math.round((s.fim - s.ini) / 6e4))} min, ${plural(s.ex.reduce((x, e) => x + e.series.length, 0), 'série', 'séries')}`)).join('')}</div>${D.sessoes.length > 10 && !tela.tudo ? '<button class="botao texto" data-a="tudo">Ver todos</button>' : ''}</div></div>`;
   },
@@ -218,7 +231,7 @@ const TELAS = {
   },
   perfil() {
     const p = D.perfil, i = idade(p.nasc), f = p.nasc ? faltaAniversario(p.nasc) : 0;
-    return `<div class="tela" style="gap:16px">${cabeca('Perfil')}<button class="eu" data-a="fotoPerfil">${rosto()}<span>${p.foto ? 'Trocar foto' : 'Colocar foto'}</span></button>
+    return `${barra('Perfil')}<div class="tela" style="gap:16px"><button class="eu" data-a="fotoPerfil">${rosto()}<span>${p.foto ? 'Trocar foto' : 'Colocar foto'}</span></button>
       <label class="campo">Nome<input data-c="pNome" value="${h(p.nome)}" placeholder="Seu nome" autocomplete="name" autocapitalize="words" enterkeyhint="done"></label>
       <label class="campo">Data de nascimento<input type="date" data-c="pNasc" value="${h(p.nasc)}" min="1900-01-01" max="${new Date().getFullYear()}-12-31"></label>
       ${i === null ? '' : `<div class="cartao"><div class="linha"><span>Idade<small>${f ? 'Aniversário ' + (f === 1 ? 'amanhã' : 'em ' + f + ' dias') : 'Hoje é seu aniversário. Parabéns!'}</small></span><b class="c" style="font-weight:700;font-size:25px">${plural(i, 'ano', 'anos')}</b></div></div>`}
@@ -227,7 +240,7 @@ const TELAS = {
   },
   ajustes() {
     const a = D.ajustes, ch = (k, t, sub) => interruptor('chave:' + k, a[k], t, sub);
-    return `<div class="tela">${cabeca('Ajustes')}
+    return `${barra('Ajustes')}<div class="tela">
       <div class="bloco"><h2>Aparência</h2>${opcoes(2, ['Escuro', 'Claro'], (t) => t.toLowerCase() === a.tema, 'tema')}</div>
       <div class="bloco"><h2>Treino</h2><div class="cartao">${ch('som', 'Som do descanso', 'Toca quando o tempo acaba')}${ch('tela', 'Tela acesa', 'Não apaga durante o treino')}</div></div>
       <div class="bloco"><h2>Backup</h2><div class="cartao">${linha('backup', 'Salvar backup', a.backup ? 'Último em ' + curta(a.backup) : 'Guarda seus treinos em um arquivo')}${linha('restaurar', 'Restaurar backup', 'Traz os treinos de um arquivo')}</div></div>
@@ -258,7 +271,7 @@ function grafico(id) {
   for (let k = a; k <= b; k += passo) g += `<line x1="34" x2="312" y1="${y(k)}" y2="${y(k)}" stroke="var(--forte-linha)"/><text x="0" y="${y(k) + 4.5}" fill="#B9C0CA" font-size="13">${num(k)}</text>`;
   const cada = Math.ceil(p.length / 4);
   return `<div class="forte bloco" style="padding:18px 16px 14px"><div class="cabeca" style="align-items:flex-end"><div style="gap:2px"><span class="sub">${semReps ? 'Mais séries' : semKg ? 'Mais repetições' : 'Maior carga'}</span><span class="c" style="font-weight:800;font-size:46px;line-height:1">${num(rec)} ${un}</span></div><span style="font-size:15px;font-weight:600;color:#FFC61A;padding-bottom:5px;text-align:right">${p.length > 1 && dif ? `${dif > 0 ? '+' : '−'}${num(Math.abs(dif))} ${un} em ${p.length} treinos` : p.length > 1 ? 'Estável' : 'Primeiro treino'}</span></div>
-    <svg width="100%" viewBox="0 0 318 172" role="img" aria-label="Evolução em ${p.length} treinos: de ${num(v(p[0]))} a ${num(v(p[p.length - 1]))} ${un}">${g}<path d="${p.map((q, i) => (i ? 'L' : 'M') + x(i) + ' ' + y(v(q))).join(' ')}" fill="none" stroke="#FFC61A" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>${p.map((q, i) => `<circle cx="${x(i)}" cy="${y(v(q))}" r="4.5" fill="var(--forte)" stroke="#FFC61A" stroke-width="3"/>${(p.length - 1 - i) % cada === 0 ? `<text x="${x(i)}" y="168" fill="#B9C0CA" font-size="13" text-anchor="middle">${new Date(q.t).getDate()}/${new Date(q.t).getMonth() + 1}</text>` : ''}`).join('')}</svg></div>`;
+    <svg width="100%" viewBox="0 0 318 172" role="img" aria-label="Evolução em ${p.length} treinos: de ${num(v(p[0]))} a ${num(v(p[p.length - 1]))} ${un}">${g}<path d="${p.map((q, i) => (i ? 'L' : 'M') + x(i) + ' ' + y(v(q))).join(' ')}" fill="none" stroke="#FFC61A" stroke-width="3.5" class="traco" pathLength="1" stroke-linejoin="round" stroke-linecap="round"/>${p.map((q, i) => `<circle cx="${x(i)}" cy="${y(v(q))}" r="4.5" fill="var(--forte)" stroke="#FFC61A" stroke-width="3"/>${(p.length - 1 - i) % cada === 0 ? `<text x="${x(i)}" y="168" fill="#B9C0CA" font-size="13" text-anchor="middle">${new Date(q.t).getDate()}/${new Date(q.t).getMonth() + 1}</text>` : ''}`).join('')}</svg></div>`;
 }
 
 // Com séries diferentes, deixa prontas as repetições da próxima e, se o tipo mudou, a carga usada nesse tipo na última vez
@@ -289,7 +302,7 @@ function comecar(id) {
   const t = treino(id);
   D.atual = { treinoId: id, letra: letras()[id], nome: t.nome, ini: Date.now(), i: 0, descFim: 0, descTot: 0, sens: '', nota: '', ex: t.ex.map((i) => { const e = D.exercicios[i]; return { exId: i, kg: cargaDe(e), reps: e.repsMax || e.reps || 0, feitas: [] }; }) };
   D.atual.ex.forEach(preparar);
-  salvar(); pilha = [{ n: 'hoje' }]; tela = { n: 'treino' }; desenhar(true);
+  salvar(); pilha = [{ n: 'hoje' }]; tela = { n: 'treino' }; desenhar('vai');
 }
 const ACOES = {
   raiz: (n) => raiz(n), ir: (n, id) => ir(n, { id }), voltar, fecha: fechar, confirma() { const f = aoConfirmar; fechar(); f && f(); },
@@ -304,6 +317,7 @@ const ACOES = {
     x.feitas.push({ kg: x.kg, reps: x.reps, t: Date.now(), ...(s && s.tipo !== 'normal' ? { tipo: s.tipo } : {}) }); tela.extra = false; preparar(x);
     const acabou = A.ex.every(pronto);
     A.descTot = acabou ? 0 : desc; A.descFim = A.descTot ? Date.now() + desc * 1000 : 0; tocou = false; gravar();
+    const tq = document.querySelectorAll('#app .tique'); if (tq.length) tq[tq.length - 1].classList.add('surge'); const ds = $('#desc'); if (ds) ds.classList.add('surge');
   },
   mais30() { const A = D.atual; A.descFim = Math.max(Date.now(), A.descFim) + 30000; A.descTot = Math.max(A.descTot, (A.descFim - Date.now()) / 1000); tocou = false; gravar(); },
   pular() { D.atual.descFim = 0; gravar(); },
@@ -351,7 +365,7 @@ const ACOES = {
   menu() {
     const p = D.perfil, item = (n, t, i) => `<button data-a="vai:${n}"${tela.n === n ? ' aria-current="page"' : ''}>${svg(I[i], 26, 2.1)}<span>${t}</span></button>`;
     folha(`<button class="icone" data-a="fecha" aria-label="Fechar menu">${svg(I.x, 26, 2.4)}</button><button class="quem" data-a="vai:perfil"${tela.n === 'perfil' ? ' aria-current="page"' : ''}>${rosto()}<span><strong>${h(p.nome.trim() || 'Meu perfil')}</strong><span class="sub">${resumoPerfil() || 'Toque para preencher'}</span></span></button><div class="itens">${MENU.map((m) => item(...m)).join('')}</div>`, 'lado');
-    $('#folha .icone').focus({ preventScroll: true });
+    const pn = $('#folha>div'); pn.tabIndex = -1; pn.focus({ preventScroll: true });
   },
   vai(n) { fechar(); raiz(n); },
   fotoPerfil() { if (!D.perfil.foto) return ACOES.fotoMinha(); folha(`<h2>Foto do perfil</h2><button class="botao acao" data-a="fotoMinha">Trocar foto</button><button class="botao texto perigo" data-a="semRosto">Tirar a foto</button><button class="botao texto" data-a="fecha">Cancelar</button>`); },
@@ -372,14 +386,14 @@ const ACOES = {
     const novo = !r.id, pegar = tela.pegar; if (novo) r.id = novoId();
     r.foto = fotoAtual(); arrumarLista(); delete r.guardada; delete r.antes; Object.assign(r, faixa(r.reps, r.repsMax)); D.exercicios[r.id] = structuredClone(r); gravar(false);
     const f = r.foto[0] === 'm' && r.foto.slice(2); if (f) noBanco((s) => s.put(FOTOS[f], f)).catch(() => avisar('Não consegui guardar a foto')); guardarFotos();
-    if (novo && pegar) { rasc.ex.push(r.id); while (pilha.length && tela.n !== 'editar') tela = pilha.pop(); desenhar(true); } else voltar();
+    if (novo && pegar) { rasc.ex.push(r.id); while (pilha.length && tela.n !== 'editar') tela = pilha.pop(); desenhar('volta'); } else voltar();
     avisar('Exercício salvo');
   },
   excluirEx() {
     if (D.atual && D.atual.ex.some((x) => x.exId === rascEx.id)) return avisar('Termine o treino de agora antes de excluir');
     confirmar('Excluir exercício?', 'Ele sai de todos os treinos. O histórico continua.', 'Excluir', () => { const id = rascEx.id; delete D.exercicios[id]; D.treinos.forEach((t) => { t.ex = t.ex.filter((i) => i !== id); }); if (rasc) rasc.ex = rasc.ex.filter((i) => i !== id); gravar(false); voltar(); });
   },
-  evo(id) { evo = id; const s = $('.fichas').scrollLeft; desenhar(); $('.fichas').scrollLeft = s; }, tudo() { tela.tudo = true; desenhar(); },
+  evo(id) { evo = id; const s = $('.fichas').scrollLeft; desenhar(); $('.fichas').scrollLeft = s; $('#app').dataset.anim = 'grafico'; }, tudo() { tela.tudo = true; desenhar(); },
   excluirSessao(id) { confirmar('Excluir do histórico?', 'Este treino deixa de contar na evolução.', 'Excluir', () => { D.sessoes = D.sessoes.filter((s) => s.id !== id); gravar(false); voltar(); }); },
   tema(i) { D.ajustes.tema = ['escuro', 'claro'][i]; gravar(); }, chave(k) { D.ajustes[k] = !D.ajustes[k]; gravar(); if (k === 'som' && D.ajustes.som) apito(); },
   backup, restaurar: () => { $('#arquivo').value = ''; $('#arquivo').click(); },
@@ -422,11 +436,13 @@ document.addEventListener('pointerdown', (ev) => {
 document.addEventListener('pointermove', (ev) => { if (rep && Math.abs(ev.clientY - parar.y) > 12) parar(); });
 for (const e of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(e, parar);
 document.addEventListener('contextmenu', (ev) => { if (ev.target.closest('button')) ev.preventDefault(); });
+const estado = (b) => b.getAttribute('aria-checked') ?? b.getAttribute('aria-pressed');
 document.addEventListener('click', (ev) => {
   if (ev.target.id === 'folha') return fechar();
   const r = ev.target.closest('[data-r]'); if (r) { if (segurou) { segurou = false; return; } const [k, d] = r.dataset.r.split(':'); return passo(k, +d); }
   segurou = false;
-  const b = ev.target.closest('[data-a]'); if (!b) return; const [a, ...p] = b.dataset.a.split(':'); ACOES[a](...p);
+  const b = ev.target.closest('[data-a]'); if (!b) return; const [a, ...p] = b.dataset.a.split(':'), antes = estado(b); ACOES[a](...p);
+  if (antes !== null) { const n = [...document.querySelectorAll('#folha [data-a],#app [data-a]')].find((x) => x.dataset.a === b.dataset.a); if (n && estado(n) !== antes) n.classList.add('mudou'); }
 });
 document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !$('#folha').hidden) fechar(); if (ev.key === 'Enter' && ev.target.matches('input,textarea')) { ev.preventDefault(); ev.target.blur(); } });
 document.addEventListener('focusin', (ev) => { if (ev.target.matches('.passo input,.faixa input')) ev.target.select(); });
@@ -448,6 +464,31 @@ function sugerir(v) {
   const l = q.length < 2 ? [] : CATALOGO.map((s, i) => ({ s, i })).filter(({ s }) => p.every((w) => semAcento(s.nome).includes(w)) && !ja.has(s.nome.toLowerCase()) && s.nome.toLowerCase() !== v.trim().toLowerCase()).sort((x, y) => x.s.nome.length - y.s.nome.length).slice(0, 5);
   $('#sug').innerHTML = l.length ? `<div class="cartao">${l.map(({ s, i }) => linha('sug:' + i, s.nome, s.musculo + ', ' + s.equip.toLowerCase(), svg(I.mais))).join('')}</div>` : '';
 }
+
+// ---------- menu com o dedo: puxar da borda esquerda abre, empurrar fecha ----------
+let dedo = null;
+document.addEventListener('touchstart', (ev) => {
+  dedo = null; if (ev.touches.length !== 1) return; const f = $('#folha'), t = ev.touches[0], aberto = !f.hidden;
+  if (aberto ? f.classList.contains('lado') : t.clientX < 26 && $('#app .topo.raiz')) dedo = { x: t.clientX, y: t.clientY, aberto, ux: t.clientX, ut: ev.timeStamp, v: 0, vai: false };
+}, { passive: true });
+document.addEventListener('touchmove', (ev) => {
+  if (!dedo) return; const t = ev.touches[0], dx = t.clientX - dedo.x, dy = t.clientY - dedo.y;
+  if (!dedo.vai) {
+    if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { dedo = null; return; }
+    if (Math.abs(dx) < 8 || (dedo.aberto ? dx > 0 : dx < 0)) return;
+    if (!dedo.aberto) ACOES.menu(); dedo.vai = true; dedo.x = t.clientX; dedo.l = $('#folha>div').offsetWidth; $('#folha').style.animation = $('#folha>div').style.animation = 'none';
+  }
+  dedo.v = (t.clientX - dedo.ux) / Math.max(1, ev.timeStamp - dedo.ut); dedo.ux = t.clientX; dedo.ut = ev.timeStamp;
+  puxar(Math.max(-dedo.l, Math.min(0, t.clientX - dedo.x - (dedo.aberto ? 0 : dedo.l))));
+}, { passive: true });
+function puxar(x) { dedo.px = x; $('#folha>div').style.transform = `translateX(${x}px)`; $('#folha').style.background = `rgba(0,0,0,${.62 * (1 + x / dedo.l)})`; }
+function soltar(ev) {
+  const d = dedo; dedo = null; if (!d || !d.vai || $('#folha').hidden) return; const v = ev.timeStamp - d.ut > 90 ? 0 : d.v;
+  if (v < -.35 || (v < .35 && d.px < -d.l / 2)) return fechar();
+  const f = $('#folha'), p = f.firstElementChild, o = { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' }, fundo = f.style.background; f.style.background = p.style.transform = '';
+  if (!semAnim.matches) { p.animate([{ transform: `translateX(${d.px}px)` }, { transform: 'translateX(0)' }], o); f.animate([{ background: fundo }, { background: 'rgba(0,0,0,.62)' }], o); }
+}
+document.addEventListener('touchend', soltar); document.addEventListener('touchcancel', soltar);
 
 // ---------- relógio, descanso, som e tela acesa ----------
 let tocou = false, audio = null;

@@ -1,5 +1,5 @@
 // Dados do Anilha: tudo fica só no aparelho (localStorage).
-const VERSAO = '1.4.0';
+const VERSAO = '1.5.0';
 const CHAVE = 'anilha';
 const VAZIO = () => ({ v: 1, ajustes: { tema: 'escuro', som: true, tela: true, backup: null }, perfil: { nome: '', nasc: '', peso: null, altura: null, foto: '' }, exercicios: {}, treinos: [], sessoes: [], atual: null });
 const MUSCULOS = ['Peito', 'Costas', 'Ombros', 'Bíceps', 'Tríceps', 'Pernas', 'Glúteos', 'Abdome'];
@@ -109,10 +109,4 @@ function textoSeries(l, equip) {
   const corpo = equip === 'Corpo' && !l[0].kg, sem = l.every((s) => !s.reps), ns = l.length + (l.length === 1 ? ' série' : ' séries');
   if (l.every((s) => s.kg === l[0].kg)) return (corpo ? '' : num(l[0].kg) + ' kg' + (sem ? ', ' : ' × ')) + (sem ? ns : l.map((s) => s.reps || '–').join(', ') + (corpo ? ' repetições' : ''));
   return l.map((s) => num(s.kg) + (s.reps ? ' × ' + s.reps : ' kg')).join(', ');
-}
-// Anilhas de cada lado, da maior para a menor. A carga é só a soma das anilhas, sem contar a barra.
-function anilhas(kg) {
-  let r = kg / 2; const l = [];
-  for (const p of [25, 20, 15, 10, 5, 2.5, 1.25]) while (r >= p - 0.001) { l.push(p); r -= p; }
-  return { l, sobra: Math.max(0, Math.round(r * 100) / 100) };
 }
