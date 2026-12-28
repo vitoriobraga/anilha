@@ -1,5 +1,5 @@
 // Dados do Anilha: tudo fica só no aparelho (localStorage).
-const VERSAO = '1.5.0';
+const VERSAO = '1.6.0';
 const CHAVE = 'anilha';
 const VAZIO = () => ({ v: 1, ajustes: { tema: 'escuro', som: true, tela: true, backup: null }, perfil: { nome: '', nasc: '', peso: null, altura: null, foto: '' }, exercicios: {}, treinos: [], sessoes: [], atual: null });
 const MUSCULOS = ['Peito', 'Costas', 'Ombros', 'Bíceps', 'Tríceps', 'Pernas', 'Glúteos', 'Abdome'];
@@ -109,4 +109,24 @@ function textoSeries(l, equip) {
   const corpo = equip === 'Corpo' && !l[0].kg, sem = l.every((s) => !s.reps), ns = l.length + (l.length === 1 ? ' série' : ' séries');
   if (l.every((s) => s.kg === l[0].kg)) return (corpo ? '' : num(l[0].kg) + ' kg' + (sem ? ', ' : ' × ')) + (sem ? ns : l.map((s) => s.reps || '–').join(', ') + (corpo ? ' repetições' : ''));
   return l.map((s) => num(s.kg) + (s.reps ? ' × ' + s.reps : ' kg')).join(', ');
+}
+// Treino pronto que chega por código ou arquivo: { app: 'Anilha', adicionar: [{ nome, dias, letra, ex: [exercício, ...] }] }.
+// Não tem o formato de um backup de propósito: assim nunca troca os dados de quem abre no lugar errado.
+function lerTreinos(txt) {
+  try {
+    const x = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1)), ex = {}; if (x.app !== 'Anilha' || !Array.isArray(x.adicionar)) return null;
+    const treinos = x.adicionar.filter(Boolean).slice(0, 30).map((t, i) => ({ id: 't' + i, nome: t.nome, letra: t.letra, dias: Array.isArray(t.dias) ? t.dias : [], ex: (Array.isArray(t.ex) ? t.ex : []).filter((e) => e && e.nome).map((e, j) => { const id = 'e' + i + '_' + j; ex[id] = { ...e, id, foto: /^m:/.test(e.foto) ? '' : e.foto }; return id; }) }));
+    const r = arrumar({ v: 1, treinos, exercicios: ex, sessoes: [] }); if (r) r.treinos = r.treinos.filter((t) => t.ex.length); return r && r.treinos.length ? r : null;
+  } catch (e) { return null; }
+}
+// Só acrescenta. Exercício igual (nome e séries) ao que já existe é aproveitado, para não duplicar. Devolve quantos treinos entraram.
+function juntarTreinos(r) {
+  const chave = (e) => JSON.stringify([palavras(e.nome).join(' '), e.musculo, e.equip, e.series, e.reps, e.repsMax, e.descanso, e.obs, e.lista || 0]); let n = 0;
+  for (const t of r.treinos) {
+    const ids = [];
+    for (const k of t.ex) { const e = r.exercicios[k], ja = Object.values(D.exercicios).find((q) => !ids.includes(q.id) && chave(q) === chave(e)), id = ja ? ja.id : novoId(); if (!ja) D.exercicios[id] = { ...e, id }; ids.push(id); }
+    if (D.treinos.some((q) => q.nome === t.nome && q.ex.join() === ids.join())) continue;
+    D.treinos.push({ ...t, id: novoId(), ex: ids }); n++;
+  }
+  D.treinos = porDia(D.treinos); return n;
 }

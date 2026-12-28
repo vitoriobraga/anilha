@@ -181,7 +181,7 @@ const TELAS = {
   },
   treinos() {
     return `${barra('Meus treinos')}<div class="tela" style="gap:14px">${D.treinos.map((t, i) => cartaoTreino(t, i, 'editar')).join('') || '<p class="sub">Você ainda não montou nenhum treino.</p>'}
-      <button class="botao vazado" data-a="novoTreino">${svg(I.mais, 22, 2.6)}Novo treino</button><div class="cartao">${linha('ir:exercicios', 'Meus exercícios', plural(Object.keys(D.exercicios).length, 'cadastrado', 'cadastrados'))}</div></div>`;
+      <button class="botao vazado" data-a="novoTreino">${svg(I.mais, 22, 2.6)}Novo treino</button><div class="cartao">${linha('ir:exercicios', 'Meus exercícios', plural(Object.keys(D.exercicios).length, 'cadastrado', 'cadastrados'))}${linha('treinoPronto', 'Adicionar treino pronto', 'Por código ou arquivo')}</div></div>`;
   },
   editar() {
     const r = rasc;
@@ -396,13 +396,27 @@ const ACOES = {
   evo(id) { evo = id; const s = $('.fichas').scrollLeft; desenhar(); $('.fichas').scrollLeft = s; $('#app').dataset.anim = 'grafico'; }, tudo() { tela.tudo = true; desenhar(); },
   excluirSessao(id) { confirmar('Excluir do histórico?', 'Este treino deixa de contar na evolução.', 'Excluir', () => { D.sessoes = D.sessoes.filter((s) => s.id !== id); gravar(false); voltar(); }); },
   tema(i) { D.ajustes.tema = ['escuro', 'claro'][i]; gravar(); }, chave(k) { D.ajustes[k] = !D.ajustes[k]; gravar(); if (k === 'som' && D.ajustes.som) apito(); },
-  backup, restaurar: () => { $('#arquivo').value = ''; $('#arquivo').click(); },
+  treinoPronto() { folha(`<h2>Adicionar treino pronto</h2><p class="sub">Copie o código do treino e toque em Colar. Seus treinos e o histórico continuam como estão.</p><button class="botao acao" data-a="colarTreino">Colar código</button><button class="botao texto" data-a="arquivoTreino">Escolher arquivo</button><button class="botao texto" data-a="fecha">Cancelar</button>`); },
+  // O iPhone pede para confirmar com um balão "Colar". Se ele negar, dá para colar na mão.
+  colarTreino() { let p; try { p = navigator.clipboard.readText(); } catch (e) { return colarNaMao(); } p.then((x) => { if (!receberTreino(x)) avisar('O que foi copiado não é um treino do Anilha'); }).catch(colarNaMao); },
+  codigoTreino() { if (!receberTreino($('#codigo').value)) avisar('Esse código não é um treino do Anilha'); },
+  arquivoTreino() { fechar(); alvoArquivo = 'treino'; $('#arquivo').value = ''; $('#arquivo').click(); },
+  backup, restaurar: () => { alvoArquivo = 'backup'; $('#arquivo').value = ''; $('#arquivo').click(); },
   atualizar() { const w = registro && registro.waiting; if (w) { recarregar = true; w.postMessage('atualizar'); } else location.reload(); },
   async procurar() { if (!registro) return avisar('Abra pelo endereço do app para atualizar'); avisar('Procurando...'); try { await registro.update(); setTimeout(() => { if (!registro.installing && !registro.waiting) avisar('Você já está na última versão'); }, 900); } catch (e) { avisar('Sem internet agora'); } }
 };
 function novoEx() { rascEx = { nome: '', musculo: 'Peito', equip: 'Barra', series: 3, reps: 10, repsMax: null, descanso: 60, obs: '' }; ir('exercicio'); }
 function descartar() { D.atual = null; salvar(); raiz('hoje'); }
-let serieEd = null, alvoFoto = 'exercicio';
+let serieEd = null, alvoFoto = 'exercicio', alvoArquivo = 'backup';
+function colarNaMao() { folha(`<h2>Cole o código</h2><label class="campo">Segure o dedo no campo e toque em Colar<textarea id="codigo" data-c="codigo" rows="4" style="max-height:170px;overflow:auto" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea></label><button class="botao acao" data-a="codigoTreino">Continuar</button><button class="botao texto" data-a="fecha">Cancelar</button>`); }
+// Mostra o que vai entrar e só junta depois do sim
+function receberTreino(txt) {
+  const r = lerTreinos(txt || ''); if (!r) return false;
+  const l = r.treinos.map((t) => `${t.nome}: ${plural(t.ex.length, 'exercício', 'exercícios')}, ${plural(t.ex.reduce((x, k) => x + r.exercicios[k].series, 0), 'série', 'séries')}.`).join(' '), ja = r.treinos.find((t) => D.treinos.some((q) => q.nome.trim().toLowerCase() === t.nome.trim().toLowerCase()));
+  fechar(); confirmar(r.treinos.length === 1 ? 'Adicionar este treino?' : `Adicionar ${r.treinos.length} treinos?`, l + (ja ? ` Você já tem um treino chamado ${ja.nome}; este entra como outro.` : '') + ' Nada do que está no app será apagado.', 'Adicionar', () => {
+    const n = juntarTreinos(r); gravar(false); raiz('treinos'); avisar(n ? (n === 1 ? 'Treino adicionado' : n + ' treinos adicionados') : 'Esse treino já está no app'); guardarFotos();
+  }, false); return true;
+}
 // O que é digitado no perfil. Altura aceita 1,75 ou 175.
 const numero = (v) => parseFloat(v.replace(',', '.'));
 const PERFIL = {
@@ -449,6 +463,7 @@ document.addEventListener('focusin', (ev) => { if (ev.target.matches('.passo inp
 document.addEventListener('input', (ev) => {
   const c = ev.target.dataset.c, v = ev.target.value; if (!c) return;
   if (ev.target.matches('textarea')) crescer();
+  if (c === 'codigo') return;
   if (c === 'nota') { D.atual.nota = v; salvar(); } else if (c === 'nomeTreino') rasc.nome = v; else if (c === 'letraTreino') rasc.letra = v; else if (c === 'obs') rascEx.obs = v;
   else if (c === 'nomeEx') { rascEx.nome = v; crescer(); sugerir(v); if (rascEx.foto === undefined) { const n = blocoFoto(), q = $('#fotoex'); if (q.dataset.f !== fotoAtual()) { q.dataset.f = fotoAtual(); q.innerHTML = n; } } }
   else if (c === 'repsDe') rascEx.reps = v; else if (c === 'repsAte') rascEx.repsMax = v;
@@ -534,8 +549,10 @@ async function backup() {
 }
 $('#arquivo').addEventListener('change', async (ev) => {
   const f = ev.target.files[0]; if (!f) return; let n = null, fts = {}, temPerfil = false;
-  try { const x = JSON.parse(await f.text()); n = arrumar(x); temPerfil = !!x.perfil; for (const [k, v] of Object.entries(x.fotos || {})) if (/^\w+$/.test(k) && /^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/.test(v)) fts[k] = v; } catch (e) { /* não é um backup */ }
+  const txt = await f.text().catch(() => ''); if (receberTreino(txt)) return;
+  try { const x = JSON.parse(txt); n = arrumar(x); temPerfil = !!x.perfil; for (const [k, v] of Object.entries(x.fotos || {})) if (/^\w+$/.test(k) && /^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/.test(v)) fts[k] = v; } catch (e) { /* não é um backup */ }
   if (n && !temPerfil) { n.perfil = D.perfil; const f = D.perfil.foto.slice(2); if (FOTOS[f]) fts[f] = FOTOS[f]; }
+  if (alvoArquivo === 'treino') return avisar(n ? 'Esse arquivo é um backup. Use Ajustes, Restaurar backup' : 'Esse arquivo não é um treino do Anilha');
   if (!n) return avisar('Esse arquivo não é um backup do Anilha');
   confirmar('Restaurar este backup?', `Ele tem ${plural(n.treinos.length, 'treino montado', 'treinos montados')} e ${plural(n.sessoes.length, 'treino feito', 'treinos feitos')}. O que está no app agora será trocado por ele.`, 'Restaurar', () => {
     D = n; FOTOS = fts; dadosRuins = false; gravar(false); raiz('hoje'); avisar('Backup restaurado'); guardarFotos();
