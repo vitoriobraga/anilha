@@ -16,15 +16,21 @@ function desenhar(nova) {
   app.innerHTML = TELAS[tela.n](tela);
   const t = $('.tela', app);
   if (t) { if (!nova) t.scrollTop = y; }
-  crescer(); tique(); telaAcesa();
+  crescer(); tique(); telaAcesa(); lugarAviso();
 }
 // O campo do nome cresce para mostrar o nome inteiro
 function crescer() { document.querySelectorAll('textarea').forEach((t) => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; }); }
 function gravar(d) { if (!salvar()) avisar('Não consegui salvar. Faça um backup em Ajustes.'); if (d !== false) desenhar(); }
-let tAviso; function avisar(t) { const a = $('#aviso'); a.textContent = t; a.classList.add('on'); clearTimeout(tAviso); tAviso = setTimeout(() => a.classList.remove('on'), 2600); }
+let tAviso; function avisar(t) { const a = $('#aviso'); a.firstElementChild.textContent = t; a.classList.add('on'); lugarAviso(); clearTimeout(tAviso); tAviso = setTimeout(sumirAviso, t.length > 45 ? 4600 : 3000); }
+function sumirAviso() { clearTimeout(tAviso); $('#aviso').classList.remove('on'); }
+// Embaixo, mas sempre acima dos botões da tela ou da folha aberta, para não cobrir nada que se toca
+function lugarAviso() {
+  const a = $('#aviso'), f = $('#folha'), p = (!f.hidden && !f.classList.contains('lado') && f.firstElementChild) || $('#app .pe'); if (!a.classList.contains('on')) return;
+  a.style.bottom = p ? Math.min(p.offsetHeight + 8, innerHeight - 120) + 'px' : '';
+}
 let focoAntes = null;
 const semAnim = matchMedia('(prefers-reduced-motion:reduce)');
-function folha(html, lado = '') { focoAntes = document.activeElement; const f = $('#folha'); f.className = 'folha ' + lado; f.removeAttribute('style'); f.innerHTML = `<div role="dialog" aria-modal="true">${html}</div>`; f.hidden = false; }
+function folha(html, lado = '') { focoAntes = document.activeElement; const f = $('#folha'); f.className = 'folha ' + lado; f.removeAttribute('style'); f.innerHTML = `<div role="dialog" aria-modal="true">${html}</div>`; f.hidden = false; lugarAviso(); }
 // Fecha na hora; quem sai deslizando é uma cópia que não recebe toques
 function fechar() {
   const f = $('#folha'), p = f.firstElementChild;
@@ -305,7 +311,7 @@ function comecar(id) {
   salvar(); pilha = [{ n: 'hoje' }]; tela = { n: 'treino' }; desenhar('vai');
 }
 const ACOES = {
-  raiz: (n) => raiz(n), ir: (n, id) => ir(n, { id }), voltar, fecha: fechar, confirma() { const f = aoConfirmar; fechar(); f && f(); },
+  raiz: (n) => raiz(n), ir: (n, id) => ir(n, { id }), voltar, fecha: fechar, sumirAviso, confirma() { const f = aoConfirmar; fechar(); f && f(); },
   continuar: () => ir('treino'),
   comecar(id) { if (D.atual) return ir('treino'); comecar(id); },
   exercicio(i) { D.atual.i = +i; salvar(); ir('exec'); },
