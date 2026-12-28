@@ -1,7 +1,7 @@
 // Dados do Anilha: tudo fica só no aparelho (localStorage).
-const VERSAO = '1.8.0';
+const VERSAO = '1.9.0';
 const CHAVE = 'anilha';
-const VAZIO = () => ({ v: 1, ajustes: { tema: 'escuro', som: true, tela: true, backup: null }, perfil: { nome: '', nasc: '', peso: null, altura: null, foto: '' }, exercicios: {}, treinos: [], sessoes: [], atual: null });
+const VAZIO = () => ({ v: 1, ajustes: { tema: 'escuro', som: true, tela: true, backup: null }, perfil: { nome: '', nasc: '', peso: null, altura: null, foto: '' }, exercicios: {}, pesos: [], treinos: [], sessoes: [], atual: null });
 const MUSCULOS = ['Peito', 'Costas', 'Ombros', 'Bíceps', 'Tríceps', 'Pernas', 'Glúteos', 'Abdome'];
 const EQUIP = ['Barra', 'Halter', 'Máquina', 'Corpo'];
 const PASSO = { Barra: 2.5, Halter: 1, Máquina: 5, Corpo: 1 };
@@ -50,12 +50,17 @@ function faltaAniversario(s) {
   const h = new Date(), [, m, d] = s.split('-').map(Number), z = (a) => Date.UTC(a, m - 1, d), hj = Date.UTC(h.getFullYear(), h.getMonth(), h.getDate());
   return Math.round(((z(h.getFullYear()) >= hj ? z(h.getFullYear()) : z(h.getFullYear() + 1)) - hj) / 864e5);
 }
+// Histórico do peso corporal: um registro por dia, só quando o peso muda
+function anotarPeso(d) {
+  const kg = d.perfil.peso, h = new Date(); h.setHours(0, 0, 0, 0); const u = d.pesos[d.pesos.length - 1]; if (!kg || (u && u.kg === kg)) return;
+  if (u && u.t === h.getTime()) u.kg = kg; else d.pesos.push({ t: h.getTime(), kg });
+}
 // Confere e arruma dados vindos do aparelho ou de um backup. Devolve null se não for do Anilha.
 function arrumar(x) {
   if (!x || typeof x !== 'object' || x.v !== 1 || !Array.isArray(x.treinos) || !Array.isArray(x.sessoes) || !x.exercicios || typeof x.exercicios !== 'object') return null;
   const n = (v, p, min = 0) => (Number.isFinite(+v) && v !== null && v !== '' ? Math.max(min, +v) : p), t = (v) => String(v ?? '');
   const d = VAZIO(), a = x.ajustes || {};
-  d.ajustes = { tema: a.tema === 'claro' ? 'claro' : 'escuro', som: a.som !== false, tela: a.tela !== false, backup: a.backup ? n(a.backup, null) : null, ...(a.descLivre === true ? { descLivre: true } : {}), ...(+a.descOutro > 0 && +a.descOutro < 6000 ? { descOutro: Math.round(+a.descOutro) } : {}) };
+  d.ajustes = { tema: a.tema === 'claro' ? 'claro' : 'escuro', som: a.som !== false, tela: a.tela !== false, backup: a.backup ? n(a.backup, null) : null, ...(a.descLivre === true ? { descLivre: true } : {}), ...(+a.descOutro > 0 && +a.descOutro < 6000 ? { descOutro: Math.round(+a.descOutro) } : {}), ...(a.semAbertura === true ? { semAbertura: true } : {}) };
   const p = x.perfil || {}, medida = (v, a, b) => (+v >= a && +v <= b ? +v : null);
   d.perfil = { nome: t(p.nome), nasc: idade(p.nasc) === null ? '' : p.nasc, peso: medida(p.peso, 20, 400), altura: medida(p.altura, 80, 250), foto: /^m:\w+$/.test(p.foto) ? p.foto : '' };
   const desc = (v) => (v === null ? null : n(v, 60)); // null = descanso livre, escolhido na hora
@@ -67,12 +72,14 @@ function arrumar(x) {
     o.foto = e.foto === undefined ? acharFoto(o.nome, o.musculo, o.equip) : /^m:\w+$/.test(e.foto) || CATALOGO.some((c) => c.foto === e.foto) ? e.foto : '';
   }
   d.treinos = porDia(x.treinos.filter((k) => k && /^\w+$/.test(k.id)).map((k) => ({ id: k.id, nome: t(k.nome) || 'Treino', dias: (k.dias || []).filter((q) => q >= 0 && q <= 6), ex: (k.ex || []).filter((q) => d.exercicios[q]), ...(limpaLetra(t(k.letra)) ? { letra: limpaLetra(t(k.letra)) } : {}) })));
+  const notaDe = (e) => (t(e.nota).trim() ? { nota: t(e.nota).trim() } : {}); // observação do dia naquele exercício
   const series = (l) => (l || []).filter(Boolean).map((s) => ({ kg: n(s.kg, 0), reps: n(s.reps, 0), t: n(s.t, 0), ...(s.tipo !== 'normal' && Object.hasOwn(TIPOS, s.tipo) ? { tipo: s.tipo } : {}) }));
   d.sessoes = x.sessoes.filter((s) => s && /^\w+$/.test(s.id) && +s.ini).map((s) => ({ id: s.id, treinoId: t(s.treinoId), letra: t(s.letra).slice(0, 2), nome: t(s.nome), ini: +s.ini, fim: n(s.fim, +s.ini), sens: t(s.sens), nota: t(s.nota),
-    ex: (s.ex || []).filter(Boolean).map((e) => ({ exId: t(e.exId), nome: t(e.nome), musculo: t(e.musculo), equip: t(e.equip), series: series(e.series) })) })).sort((p, q) => p.ini - q.ini);
+    ex: (s.ex || []).filter(Boolean).map((e) => ({ exId: t(e.exId), nome: t(e.nome), musculo: t(e.musculo), equip: t(e.equip), series: series(e.series), ...notaDe(e) })) })).sort((p, q) => p.ini - q.ini);
+  d.pesos = (Array.isArray(x.pesos) ? x.pesos : []).filter((q) => q && +q.t && medida(q.kg, 20, 400)).map((q) => ({ t: +q.t, kg: +q.kg })).sort((a, b) => a.t - b.t); anotarPeso(d);
   const u = x.atual;
   if (u && +u.ini && Array.isArray(u.ex)) {
-    const ex = u.ex.filter((e) => e && d.exercicios[e.exId]).map((e) => ({ exId: e.exId, kg: n(e.kg, 0), reps: n(e.reps, 0), feitas: series(e.feitas) }));
+    const ex = u.ex.filter((e) => e && d.exercicios[e.exId]).map((e) => ({ exId: e.exId, kg: n(e.kg, 0), reps: n(e.reps, 0), feitas: series(e.feitas), ...notaDe(e) }));
     if (ex.length) d.atual = { treinoId: t(u.treinoId), letra: t(u.letra).slice(0, 2), nome: t(u.nome), ini: +u.ini, i: Math.min(n(u.i, 0), ex.length - 1), ex, descFim: n(u.descFim, 0), descTot: n(u.descTot, 0), descEsc: n(u.descEsc, 0), descUlt: n(u.descUlt, 0), sens: t(u.sens), nota: t(u.nota) };
   }
   return d;
@@ -99,10 +106,16 @@ const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'o
 const curta = (t) => { const d = new Date(t); return d.getDate() + ' ' + MESES[d.getMonth()]; };
 const longa = (t) => { const s = new Date(t).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).replace('-feira', ''); return s[0].toUpperCase() + s.slice(1); };
 const maior = (l) => l.reduce((m, s) => Math.max(m, s.kg), 0);
-// Última sessão em que o exercício foi feito
-function ultima(exId) {
-  for (let i = D.sessoes.length - 1; i >= 0; i--) { const e = D.sessoes[i].ex.find((x) => x.exId === exId && x.series.length); if (e) return e.series; }
+// Última sessão em que o exercício foi feito: { s: sessão, e: exercício dentro dela }
+function ultimaVez(exId) {
+  for (let i = D.sessoes.length - 1; i >= 0; i--) { const e = D.sessoes[i].ex.find((x) => x.exId === exId && x.series.length); if (e) return { s: D.sessoes[i], e }; }
   return null;
+}
+const ultima = (exId) => { const u = ultimaVez(exId); return u ? u.e.series : null; };
+// Posição da série que bateu o recorde de carga, ou -1. Só vale se o exercício já tinha carga registrada antes.
+function recorde(l, exId, ini) {
+  let antes = 0; for (const s of D.sessoes) if (s.ini < ini) for (const e of s.ex) if (e.exId === exId) antes = Math.max(antes, maior(e.series));
+  const m = l.length ? maior(l) : 0; return antes && m > antes ? l.findIndex((s) => s.kg === m) : -1;
 }
 // reps 0 = série feita sem contar as repetições
 function textoSeries(l, equip) {
@@ -130,4 +143,10 @@ function juntarTreinos(r) {
     D.treinos.push({ ...t, id: novoId(), ex: ids }); n++;
   }
   D.treinos = porDia(D.treinos); return n;
+}
+// O contrário de lerTreinos: só o treino, sem carga, histórico, observação nem foto da pessoa
+function codigoTreinos(l) {
+  return JSON.stringify({ app: 'Anilha', adicionar: l.filter((t) => t.ex.length).map((t) => ({ nome: t.nome, ...(t.letra ? { letra: t.letra } : {}), dias: t.dias, ex: t.ex.map((id) => {
+    const e = D.exercicios[id]; return { nome: e.nome, musculo: e.musculo, equip: e.equip, ...(e.lista ? { lista: e.lista } : { series: e.series, ...(e.reps ? { reps: e.reps } : {}), ...(e.repsMax ? { repsMax: e.repsMax } : {}) }), descanso: e.descanso, ...((e.foto || '')[0] === 'g' ? { foto: e.foto } : {}) };
+  }) })) });
 }
