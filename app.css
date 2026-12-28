@@ -141,6 +141,13 @@ h2{font-size:18px;font-weight:700}
 #app .escolhe{flex-direction:column;align-items:stretch;justify-content:center;gap:4px;padding:4px 10px 10px}
 .escolhe>div:first-child{display:flex;align-items:center;justify-content:space-between;padding-left:8px}
 .escolhe b{font-size:22px;color:var(--cinza);vertical-align:-1px}
+.escolhe em{font-style:normal}
+.tempo{display:flex;align-items:flex-start;justify-content:center;gap:12px;padding:20px}
+.tempo label{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;color:var(--cinza)}
+.tempo input{width:104px;height:84px;border:1px solid var(--borda);border-radius:16px;background:var(--botao);color:var(--tinta);text-align:center;font:800 52px BarlowC;padding:0;-webkit-appearance:none;appearance:none}
+.tempo b{font:800 52px/84px BarlowC}
+.linha[role=switch]{padding:8px 0}
+.travada .chave{opacity:.5}
 .tempos{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .tempos button{height:48px;padding:0;border-radius:12px;background:var(--botao);color:var(--tinta);font:700 20px BarlowC;font-variant-numeric:tabular-nums}
 .tempos .ult{box-shadow:inset 0 0 0 2px var(--azul)}
@@ -219,4 +226,4 @@ input::placeholder,textarea::placeholder{color:var(--cinza);opacity:1}
 .opcoes button:disabled{opacity:.3}
 .tipos .serie{grid-template-columns:128px 1fr 28px;min-height:56px}
 .serie small{display:block;font-size:14px;font-weight:500;color:var(--cinza)}
-@media (max-width:360px){.passo{padding:10px 4px;gap:2px}.passo button{width:38px}.passo input{font-size:29px}.opcoes{gap:4px}.opcoes button{font-size:14px}}
+@media (max-width:360px){.escolhe em{display:none}.passo{padding:10px 4px;gap:2px}.passo button{width:38px}.passo input{font-size:29px}.opcoes{gap:4px}.opcoes button{font-size:14px}}
