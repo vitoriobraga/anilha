@@ -1,5 +1,5 @@
 // Dados do Anilha: tudo fica só no aparelho (localStorage).
-const VERSAO = '1.6.1';
+const VERSAO = '1.7.0';
 const CHAVE = 'anilha';
 const VAZIO = () => ({ v: 1, ajustes: { tema: 'escuro', som: true, tela: true, backup: null }, perfil: { nome: '', nasc: '', peso: null, altura: null, foto: '' }, exercicios: {}, treinos: [], sessoes: [], atual: null });
 const MUSCULOS = ['Peito', 'Costas', 'Ombros', 'Bíceps', 'Tríceps', 'Pernas', 'Glúteos', 'Abdome'];
@@ -55,13 +55,14 @@ function arrumar(x) {
   if (!x || typeof x !== 'object' || x.v !== 1 || !Array.isArray(x.treinos) || !Array.isArray(x.sessoes) || !x.exercicios || typeof x.exercicios !== 'object') return null;
   const n = (v, p, min = 0) => (Number.isFinite(+v) && v !== null && v !== '' ? Math.max(min, +v) : p), t = (v) => String(v ?? '');
   const d = VAZIO(), a = x.ajustes || {};
-  d.ajustes = { tema: a.tema === 'claro' ? 'claro' : 'escuro', som: a.som !== false, tela: a.tela !== false, backup: a.backup ? n(a.backup, null) : null };
+  d.ajustes = { tema: a.tema === 'claro' ? 'claro' : 'escuro', som: a.som !== false, tela: a.tela !== false, backup: a.backup ? n(a.backup, null) : null, ...(a.descLivre === true ? { descLivre: true } : {}) };
   const p = x.perfil || {}, medida = (v, a, b) => (+v >= a && +v <= b ? +v : null);
   d.perfil = { nome: t(p.nome), nasc: idade(p.nasc) === null ? '' : p.nasc, peso: medida(p.peso, 20, 400), altura: medida(p.altura, 80, 250), foto: /^m:\w+$/.test(p.foto) ? p.foto : '' };
-  const cada = (l) => (Array.isArray(l) ? l.filter(Boolean).slice(0, 20).map((s) => { return { tipo: Object.hasOwn(TIPOS, s.tipo) ? s.tipo : 'normal', ...faixa(s.reps, s.repsMax), descanso: n(s.descanso, 60) }; }) : []);
+  const desc = (v) => (v === null ? null : n(v, 60)); // null = descanso livre, escolhido na hora
+  const cada = (l) => (Array.isArray(l) ? l.filter(Boolean).slice(0, 20).map((s) => { return { tipo: Object.hasOwn(TIPOS, s.tipo) ? s.tipo : 'normal', ...faixa(s.reps, s.repsMax), descanso: desc(s.descanso) }; }) : []);
   for (const [id, e] of Object.entries(x.exercicios)) {
     if (!e || !e.nome || !/^\w+$/.test(id)) continue;
-    d.exercicios[id] = { id, nome: t(e.nome), musculo: MUSCULOS.includes(e.musculo) ? e.musculo : 'Peito', equip: EQUIP.includes(e.equip) ? e.equip : 'Máquina', series: n(e.series, 3, 1), ...faixa(e.reps, e.repsMax), descanso: n(e.descanso, 60), obs: t(e.obs) };
+    d.exercicios[id] = { id, nome: t(e.nome), musculo: MUSCULOS.includes(e.musculo) ? e.musculo : 'Peito', equip: EQUIP.includes(e.equip) ? e.equip : 'Máquina', series: n(e.series, 3, 1), ...faixa(e.reps, e.repsMax), descanso: desc(e.descanso), obs: t(e.obs) };
     const o = d.exercicios[id], l = cada(e.lista); if (l.length) { o.lista = l; o.series = l.length; }
     o.foto = e.foto === undefined ? acharFoto(o.nome, o.musculo, o.equip) : /^m:\w+$/.test(e.foto) || CATALOGO.some((c) => c.foto === e.foto) ? e.foto : '';
   }
@@ -72,7 +73,7 @@ function arrumar(x) {
   const u = x.atual;
   if (u && +u.ini && Array.isArray(u.ex)) {
     const ex = u.ex.filter((e) => e && d.exercicios[e.exId]).map((e) => ({ exId: e.exId, kg: n(e.kg, 0), reps: n(e.reps, 0), feitas: series(e.feitas) }));
-    if (ex.length) d.atual = { treinoId: t(u.treinoId), letra: t(u.letra).slice(0, 2), nome: t(u.nome), ini: +u.ini, i: Math.min(n(u.i, 0), ex.length - 1), ex, descFim: n(u.descFim, 0), descTot: n(u.descTot, 0), sens: t(u.sens), nota: t(u.nota) };
+    if (ex.length) d.atual = { treinoId: t(u.treinoId), letra: t(u.letra).slice(0, 2), nome: t(u.nome), ini: +u.ini, i: Math.min(n(u.i, 0), ex.length - 1), ex, descFim: n(u.descFim, 0), descTot: n(u.descTot, 0), descEsc: n(u.descEsc, 0), descUlt: n(u.descUlt, 0), sens: t(u.sens), nota: t(u.nota) };
   }
   return d;
 }

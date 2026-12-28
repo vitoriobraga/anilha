@@ -68,7 +68,9 @@ const treino = (id) => D.treinos.find((t) => t.id === id);
 // A carga só existe depois que a pessoa faz o exercício: vem do último treino
 function cargaDe(e) { const u = ultima(e.id); return u ? maior(u) : 0; }
 const plano = (e, m = meta) => m(e) + (cargaDe(e) ? `, ${num(cargaDe(e))} kg` : '');
-const descansoHtml = () => D.atual && D.atual.descFim ? '<div class="descanso" id="desc"><span>Descanso<b></b></span><span><button data-a="mais30">+30 s</button><button data-a="pular">Pular</button></span><i style="width:' + Math.max(0, Math.min(100, (D.atual.descFim - Date.now()) / 10 / D.atual.descTot)) + '%"></i></div>' : '';
+// Descanso livre: depois da série, os tempos ficam à mão; o relógio mostra quanto já passou para quem prefere só olhar
+const TEMPOS = [30, 60, 90, 120, 150, 180];
+const descansoHtml = () => D.atual && !D.atual.descFim && D.atual.descEsc ? `<div class="descanso escolhe" id="escolhe"><div><span>Descansar quanto?<b>${mmss(Math.max(0, Math.floor((Date.now() - D.atual.descEsc) / 1000)))}</b></span><button data-a="pular">Pular</button></div><div class="tempos">${TEMPOS.map((s) => `<button data-a="descansar:${s}" aria-label="Descansar ${mmss(s)}"${s === D.atual.descUlt ? ' class="ult"' : ''}>${mmss(s)}</button>`).join('')}</div></div>` : D.atual && D.atual.descFim ? '<div class="descanso" id="desc"><span>Descanso<b></b></span><span><button data-a="mais30">+30 s</button><button data-a="pular">Pular</button></span><i style="width:' + Math.max(0, Math.min(100, (D.atual.descFim - Date.now()) / 10 / D.atual.descTot)) + '%"></i></div>' : '';
 
 // ---------- fotos ----------
 // g:nome = foto pronta (dois quadros que se alternam); m:id = foto da pessoa, guardada no aparelho (IndexedDB)
@@ -194,7 +196,7 @@ const TELAS = {
     return topo('Meus treinos') + `<div class="tela" style="gap:16px"><label class="campo">Nome do treino<textarea class="grande" data-c="nomeTreino" rows="1" placeholder="Ex.: Costas e bíceps" autocomplete="off" enterkeyhint="done">${h(r.nome)}</textarea></label>
       <label class="letra"><span>Letra do treino<small>Em branco, o app escolhe pela ordem da semana</small></span><input data-c="letraTreino" value="${h(r.letra || '')}" placeholder="${h(letraLivre())}" maxlength="2" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></label>
       <div class="bloco" style="gap:8px"><b style="font-weight:600">Dias da semana</b>${opcoes(7, DIAS, (_, i) => r.dias.includes(i), 'dia')}</div>
-      ${r.ex.length ? `<div class="cartao">${r.ex.map((id, i) => { const e = D.exercicios[id]; return `<div class="ordem"><button data-a="editarEx:${id}">${h(e.nome)}<small style="display:block;font-weight:500;font-size:14px;color:var(--cinza)">${meta(e)}${e.lista ? '' : ', descanso ' + mmss(e.descanso)}</small></button><button data-a="mover:${i}:-1" aria-label="Subir ${h(e.nome)}"${i ? '' : ' disabled'}>${svg(I.cima)}</button><button data-a="mover:${i}:1" aria-label="Descer ${h(e.nome)}"${i < r.ex.length - 1 ? '' : ' disabled'}>${svg(I.baixo)}</button><button class="perigo" data-a="tirar:${i}" aria-label="Tirar ${h(e.nome)}">${svg(I.x)}</button></div>`; }).join('')}</div>` : '<p class="sub">Nenhum exercício ainda.</p>'}
+      ${r.ex.length ? `<div class="cartao">${r.ex.map((id, i) => { const e = D.exercicios[id]; return `<div class="ordem"><button data-a="editarEx:${id}">${h(e.nome)}<small style="display:block;font-weight:500;font-size:14px;color:var(--cinza)">${meta(e)}${e.lista ? '' : ', descanso ' + (e.descanso === null ? 'livre' : mmss(e.descanso))}</small></button><button data-a="mover:${i}:-1" aria-label="Subir ${h(e.nome)}"${i ? '' : ' disabled'}>${svg(I.cima)}</button><button data-a="mover:${i}:1" aria-label="Descer ${h(e.nome)}"${i < r.ex.length - 1 ? '' : ' disabled'}>${svg(I.baixo)}</button><button class="perigo" data-a="tirar:${i}" aria-label="Tirar ${h(e.nome)}">${svg(I.x)}</button></div>`; }).join('')}</div>` : '<p class="sub">Nenhum exercício ainda.</p>'}
       <button class="botao texto" data-a="addEx">${svg(I.mais, 22, 2.6)}Adicionar exercício</button>${r.novo ? '' : '<button class="botao texto perigo" data-a="excluirTreino">Excluir treino</button>'}</div>
       <div class="pe"><button class="botao acao" data-a="salvarEdicao">Salvar</button></div>`;
   },
@@ -210,7 +212,7 @@ const TELAS = {
       <div class="bloco" style="gap:8px"><b style="font-weight:600">Músculo</b>${opcoes(4, MUSCULOS, (t) => t === r.musculo, 'musculo')}</div>
       <div class="bloco" style="gap:8px"><b style="font-weight:600">Equipamento</b>${opcoes(4, EQUIP, (t) => t === r.equip, 'equip', true)}</div>
       <div class="bloco" style="gap:8px"><b style="font-weight:600">Séries</b>${opcoes(2, ['Todas iguais', 'Cada uma diferente'], (_, i) => !!i === !!r.lista, 'modoSeries')}
-      ${r.lista ? `<div class="cartao">${r.lista.map((s, i) => `<button class="linha sr" data-a="folhaSr:${i}"><i class="c">${i + 1}</i><span>${TIPOS[s.tipo]}<small>${s.descanso ? 'Descanso ' + mmss(s.descanso) : 'Sem descanso'}</small></span><b class="c">${repsTxt(s)}${s.reps ? ' reps' : ''}</b>${svg(I.seta)}</button>`).join('')}</div>${r.lista.length < 20 ? `<button class="botao texto" data-a="maisSr">${svg(I.mais, 22, 2.6)}Adicionar série</button>` : ''}` : `<div class="cartao">${conta2('Séries', 'fs', r.series)}${interruptor('livre', !r.reps && !r.repsMax, 'Repetições livres', 'Sem meta, no feeling')}${!r.reps && !r.repsMax ? '' : `<div class="linha"><span>Repetições<small>Ex.: 8-12 ou só 10</small></span><span class="faixa"><input data-c="repsDe" inputmode="numeric" autocomplete="off" maxlength="3" aria-label="Repetições, de" value="${r.reps ?? ''}"><b>-</b><input data-c="repsAte" inputmode="numeric" autocomplete="off" maxlength="3" aria-label="Repetições, até" value="${r.repsMax ?? ''}"></span></div>`}${conta2('Descanso', 'fd', mmss(r.descanso))}</div>`}</div>
+      ${r.lista ? `<div class="cartao">${r.lista.map((s, i) => `<button class="linha sr" data-a="folhaSr:${i}"><i class="c">${i + 1}</i><span>${TIPOS[s.tipo]}<small>${s.descanso === null ? 'Descanso livre' : s.descanso ? 'Descanso ' + mmss(s.descanso) : 'Sem descanso'}</small></span><b class="c">${repsTxt(s)}${s.reps ? ' reps' : ''}</b>${svg(I.seta)}</button>`).join('')}</div>${r.lista.length < 20 ? `<button class="botao texto" data-a="maisSr">${svg(I.mais, 22, 2.6)}Adicionar série</button>` : ''}` : `<div class="cartao">${conta2('Séries', 'fs', r.series)}${interruptor('livre', !r.reps && !r.repsMax, 'Repetições livres', 'Sem meta, no feeling')}${!r.reps && !r.repsMax ? '' : `<div class="linha"><span>Repetições<small>Ex.: 8-12 ou só 10</small></span><span class="faixa"><input data-c="repsDe" inputmode="numeric" autocomplete="off" maxlength="3" aria-label="Repetições, de" value="${r.reps ?? ''}"><b>-</b><input data-c="repsAte" inputmode="numeric" autocomplete="off" maxlength="3" aria-label="Repetições, até" value="${r.repsMax ?? ''}"></span></div>`}${interruptor('livreDesc', r.descanso === null, 'Descanso livre', 'Escolho o tempo durante o treino')}${r.descanso === null ? '' : conta2('Descanso', 'fd', mmss(r.descanso))}</div>`}</div>
       <label class="campo">Observação<textarea data-c="obs" rows="1" placeholder="Ex.: banco na altura 4" enterkeyhint="done">${h(r.obs)}</textarea></label>${r.id ? '<button class="botao texto perigo" data-a="excluirEx">Excluir exercício</button>' : ''}</div>
       <div class="pe"><button class="botao acao" data-a="salvarEx">Salvar exercício</button></div>`;
   },
@@ -245,10 +247,10 @@ const TELAS = {
       <p class="sub">Salva sozinho e fica só no seu celular.</p></div>`;
   },
   ajustes() {
-    const a = D.ajustes, ch = (k, t, sub) => interruptor('chave:' + k, a[k], t, sub);
+    const a = D.ajustes, ch = (k, t, sub) => interruptor('chave:' + k, !!a[k], t, sub);
     return `${barra('Ajustes')}<div class="tela">
       <div class="bloco"><h2>Aparência</h2>${opcoes(2, ['Escuro', 'Claro'], (t) => t.toLowerCase() === a.tema, 'tema')}</div>
-      <div class="bloco"><h2>Treino</h2><div class="cartao">${ch('som', 'Som do descanso', 'Toca quando o tempo acaba')}${ch('tela', 'Tela acesa', 'Não apaga durante o treino')}</div></div>
+      <div class="bloco"><h2>Treino</h2><div class="cartao">${ch('descLivre', 'Descanso livre em tudo', 'Escolho o tempo após cada série')}${ch('som', 'Som do descanso', 'Toca quando o tempo acaba')}${ch('tela', 'Tela acesa', 'Não apaga durante o treino')}</div></div>
       <div class="bloco"><h2>Backup</h2><div class="cartao">${linha('backup', 'Salvar backup', a.backup ? 'Último em ' + curta(a.backup) : 'Guarda seus treinos em um arquivo')}${linha('restaurar', 'Restaurar backup', 'Traz os treinos de um arquivo')}</div></div>
       <div class="bloco"><h2>Versão</h2><div class="cartao">${novaVersao ? linha('atualizar', 'Atualizar agora', 'Tem uma versão nova') : linha('procurar', 'Procurar atualização', 'Anilha ' + VERSAO)}</div></div></div>`;
   }
@@ -261,7 +263,7 @@ const valor = (s, e, vazio = 'feita') => (e.equip === 'Corpo' && !s.kg ? (s.reps
 function fimDe(A) { const t = Math.max(0, ...A.ex.flatMap((e) => e.feitas.map((s) => s.t || 0))); return t && Date.now() - t > 30 * 6e4 ? t : Date.now(); }
 function duracao(t, ex) {
   const p = D.sessoes.filter((s) => s.treinoId === t.id).slice(-3); if (p.length) return Math.max(1, Math.round(p.reduce((x, s) => x + s.fim - s.ini, 0) / p.length / 6e4));
-  return Math.max(5, Math.round(ex.reduce((x, e) => x + seriesDe(e).reduce((y, s) => y + 45 + s.descanso, 0) + 60, 0) / 300) * 5);
+  return Math.max(5, Math.round(ex.reduce((x, e) => x + seriesDe(e).reduce((y, s) => y + 45 + (s.descanso ?? 60), 0) + 60, 0) / 300) * 5);
 }
 function cartaoTreino(t, i, a) {
   const u = D.sessoes.filter((s) => s.treinoId === t.id).pop();
@@ -295,7 +297,7 @@ function arrumarLista() { if (rascEx && rascEx.lista) { rascEx.lista = rascEx.li
 function folhaSr() {
   const i = srEd, l = rascEx.lista, s = l[i], f = $('#folha>div'), ks = Object.keys(TIPOS);
   const html = `<h2>Série ${i + 1}</h2>${opcoes(2, Object.values(TIPOS), (_, k) => ks[k] === s.tipo, 'tipoSr')}
-    <div class="cartao">${interruptor('livreSr', !s.reps && !s.repsMax, MAXIMO.includes(s.tipo) ? 'Máximo de repetições' : 'Repetições livres', MAXIMO.includes(s.tipo) ? 'Vai até onde der' : 'Sem meta, no feeling')}${!s.reps && !s.repsMax ? '' : `<div class="linha"><span>Repetições<small>Ex.: 8-12 ou só 10</small></span><span class="faixa"><input data-c="srDe" inputmode="numeric" autocomplete="off" maxlength="3" aria-label="Repetições, de" value="${h(s.reps ?? '')}"><b>-</b><input data-c="srAte" inputmode="numeric" autocomplete="off" maxlength="3" aria-label="Repetições, até" value="${h(s.repsMax ?? '')}"></span></div>`}${conta2('Descanso', 'sd', mmss(s.descanso))}</div>
+    <div class="cartao">${interruptor('livreSr', !s.reps && !s.repsMax, MAXIMO.includes(s.tipo) ? 'Máximo de repetições' : 'Repetições livres', MAXIMO.includes(s.tipo) ? 'Vai até onde der' : 'Sem meta, no feeling')}${!s.reps && !s.repsMax ? '' : `<div class="linha"><span>Repetições<small>Ex.: 8-12 ou só 10</small></span><span class="faixa"><input data-c="srDe" inputmode="numeric" autocomplete="off" maxlength="3" aria-label="Repetições, de" value="${h(s.reps ?? '')}"><b>-</b><input data-c="srAte" inputmode="numeric" autocomplete="off" maxlength="3" aria-label="Repetições, até" value="${h(s.repsMax ?? '')}"></span></div>`}${interruptor('livreDescSr', s.descanso === null, 'Descanso livre', 'Escolho o tempo durante o treino')}${s.descanso === null ? '' : conta2('Descanso', 'sd', mmss(s.descanso))}</div>
     <div class="opcoes" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button data-a="moverSr:-1"${i ? '' : ' disabled'}>${svg(I.cima)}Subir</button><button data-a="moverSr:1"${i < l.length - 1 ? '' : ' disabled'}>${svg(I.baixo)}Descer</button><button data-a="copiarSr"${l.length < 20 ? '' : ' disabled'}>${svg(I.copia)}Duplicar</button></div>
     <button class="botao acao" data-a="fecha">Pronto</button>${l.length > 1 ? '<button class="botao texto perigo" data-a="tirarSr">Tirar esta série</button>' : ''}`;
   if (f) f.innerHTML = html; else folha(html);
@@ -306,7 +308,7 @@ const letraLivre = () => letras(porDia([...D.treinos.filter((t) => t.id !== rasc
 // ---------- ações ----------
 function comecar(id) {
   const t = treino(id);
-  D.atual = { treinoId: id, letra: letras()[id], nome: t.nome, ini: Date.now(), i: 0, descFim: 0, descTot: 0, sens: '', nota: '', ex: t.ex.map((i) => { const e = D.exercicios[i]; return { exId: i, kg: cargaDe(e), reps: e.repsMax || e.reps || 0, feitas: [] }; }) };
+  D.atual = { treinoId: id, letra: letras()[id], nome: t.nome, ini: Date.now(), i: 0, descFim: 0, descTot: 0, descEsc: 0, descUlt: 0, sens: '', nota: '', ex: t.ex.map((i) => { const e = D.exercicios[i]; return { exId: i, kg: cargaDe(e), reps: e.repsMax || e.reps || 0, feitas: [] }; }) };
   D.atual.ex.forEach(preparar);
   salvar(); pilha = [{ n: 'hoje' }]; tela = { n: 'treino' }; desenhar('vai');
 }
@@ -322,11 +324,12 @@ const ACOES = {
     const pl = seriesDe(e), s = pl[x.feitas.length], desc = (s || pl[pl.length - 1]).descanso;
     x.feitas.push({ kg: x.kg, reps: x.reps, t: Date.now(), ...(s && s.tipo !== 'normal' ? { tipo: s.tipo } : {}) }); tela.extra = false; preparar(x);
     const acabou = A.ex.every(pronto);
-    A.descTot = acabou ? 0 : desc; A.descFim = A.descTot ? Date.now() + desc * 1000 : 0; tocou = false; gravar();
-    const tq = document.querySelectorAll('#app .tique'); if (tq.length) tq[tq.length - 1].classList.add('surge'); const ds = $('#desc'); if (ds) ds.classList.add('surge');
+    const livre = desc === null || D.ajustes.descLivre; A.descEsc = livre && !acabou ? Date.now() : 0; A.descTot = acabou || livre ? 0 : desc; A.descFim = A.descTot ? Date.now() + desc * 1000 : 0; tocou = false; gravar();
+    const tq = document.querySelectorAll('#app .tique'); if (tq.length) tq[tq.length - 1].classList.add('surge'); const ds = $('.descanso'); if (ds) ds.classList.add('surge');
   },
   mais30() { const A = D.atual; A.descFim = Math.max(Date.now(), A.descFim) + 30000; A.descTot = Math.max(A.descTot, (A.descFim - Date.now()) / 1000); tocou = false; gravar(); },
-  pular() { D.atual.descFim = 0; gravar(); },
+  pular() { D.atual.descFim = D.atual.descEsc = 0; gravar(); },
+  descansar(s) { const A = D.atual; A.descEsc = 0; A.descTot = A.descUlt = +s; A.descFim = Date.now() + s * 1000; tocou = false; gravar(); $('.descanso').classList.add('surge'); },
   editarSerie(k) {
     const x = D.atual.ex[D.atual.i], s = x.feitas[k], e = D.exercicios[x.exId]; serieEd = { k: +k, kg: s.kg, reps: s.reps, equip: e.equip }; folhaSerie();
   },
@@ -336,7 +339,7 @@ const ACOES = {
   terminar() {
     const A = D.atual;
     if (!A.ex.some((x) => x.feitas.length)) return confirmar('Nenhuma série feita', 'Se você sair agora, este treino não fica no histórico.', 'Descartar treino', descartar);
-    A.descFim = 0; salvar(); ir('resumo');
+    A.descFim = A.descEsc = 0; salvar(); ir('resumo');
   },
   sens(i) { const t = ['Leve', 'Bom', 'Pesado'][i]; D.atual.sens = D.atual.sens === t ? '' : t; gravar(); },
   descartar() { confirmar('Descartar treino?', 'As séries que você registrou hoje serão apagadas.', 'Descartar', descartar); },
@@ -367,6 +370,8 @@ const ACOES = {
   musculo(i) { rascEx.musculo = MUSCULOS[i]; desenhar(); }, equip(i) { rascEx.equip = EQUIP[i]; desenhar(); },
   modoSeries(i) { const r = rascEx; if (+i && !r.lista) { Object.assign(r, faixa(r.reps, r.repsMax)); r.lista = r.guardada || seriesDe(r); r.series = r.lista.length; } else if (!+i && r.lista) { r.guardada = r.lista; delete r.lista; } desenhar(); },
   livre() { const r = rascEx, l = !r.reps && !r.repsMax; Object.assign(r, l ? r.antes || { reps: 10, repsMax: null } : { antes: { reps: r.reps, repsMax: r.repsMax }, reps: null, repsMax: null }); desenhar(); },
+  livreDesc() { const r = rascEx; if (r.descanso === null) r.descanso = r.descAntes ?? 60; else { r.descAntes = r.descanso; r.descanso = null; } desenhar(); },
+  livreDescSr() { const s = rascEx.lista[srEd]; s.descanso = s.descanso === null ? 60 : null; folhaSr(); },
   livreSr() { const s = rascEx.lista[srEd]; Object.assign(s, !s.reps && !s.repsMax ? { reps: 10, repsMax: null } : { reps: null, repsMax: null }); folhaSr(); },
   menu() {
     const p = D.perfil, item = (n, t, i) => `<button data-a="vai:${n}"${tela.n === n ? ' aria-current="page"' : ''}>${svg(I[i], 26, 2.1)}<span>${t}</span></button>`;
@@ -390,7 +395,7 @@ const ACOES = {
     const r = rascEx; r.nome = r.nome.replace(/\s+/g, ' ').trim(); if (!r.nome) { avisar('Dê um nome ao exercício'); return $('[data-c=nomeEx]').focus(); }
     const igual = Object.values(D.exercicios).find((e) => e.id !== r.id && e.nome.toLowerCase() === r.nome.toLowerCase()); if (igual) return avisar('Já existe um exercício com esse nome');
     const novo = !r.id, pegar = tela.pegar; if (novo) r.id = novoId();
-    r.foto = fotoAtual(); arrumarLista(); delete r.guardada; delete r.antes; Object.assign(r, faixa(r.reps, r.repsMax)); D.exercicios[r.id] = structuredClone(r); gravar(false);
+    r.foto = fotoAtual(); arrumarLista(); delete r.guardada; delete r.antes; delete r.descAntes; Object.assign(r, faixa(r.reps, r.repsMax)); D.exercicios[r.id] = structuredClone(r); gravar(false);
     const f = r.foto[0] === 'm' && r.foto.slice(2); if (f) noBanco((s) => s.put(FOTOS[f], f)).catch(() => avisar('Não consegui guardar a foto')); guardarFotos();
     if (novo && pegar) { rasc.ex.push(r.id); while (pilha.length && tela.n !== 'editar') tela = pilha.pop(); desenhar('volta'); } else voltar();
     avisar('Exercício salvo');
@@ -522,6 +527,7 @@ function apito() {
 function tique() {
   const A = D.atual; if (!A) return;
   const r = $('#relogio'); if (r) r.textContent = mmss((Date.now() - A.ini) / 1000);
+  if (A.descEsc && !A.descFim) { const s = (Date.now() - A.descEsc) / 1000, p = $('#escolhe'); if (s > 900) { A.descEsc = 0; salvar(); if (p) p.remove(); } else if (p) $('b', p).textContent = mmss(Math.max(0, Math.floor(s))); return; }
   if (!A.descFim) return; const falta = (A.descFim - Date.now()) / 1000, d = $('#desc');
   if (falta <= 0 && !tocou) { tocou = true; if (falta > -3 && document.visibilityState === 'visible') { if (D.ajustes.som) apito(); if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } }
   if (falta < -20) { A.descFim = 0; salvar(); if (d) d.remove(); return; }
