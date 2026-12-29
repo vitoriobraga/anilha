@@ -85,6 +85,7 @@ h2{font-size:18px;font-weight:700}
 .icone{width:48px;height:48px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .semana{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .semana div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--cinza)}
+.semana .dia{color:var(--tinta);font-weight:700}
 .bola{width:min(42px,100%);aspect-ratio:1;border-radius:50%;border:2px solid transparent;display:flex;align-items:center;justify-content:center;font:700 20px BarlowC}
 .bola.feito{background:var(--sel);color:var(--sel-t);border-color:var(--sel)}
 .bola.hoje{background:#FFC61A;color:#14171C;border-color:#FFC61A}

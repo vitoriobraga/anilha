@@ -128,8 +128,8 @@ const TELAS = {
     let prox = null; for (let k = 1; k <= 7 && !prox; k++) { const p = previsto((dow + k) % 7); if (p >= 0) prox = { t: D.treinos[p], k }; }
     const semana = DIAS.map((d, i) => {
       const s = doDia(i), p = previsto(i), l = s.length ? s[s.length - 1].letra || '✓' : p >= 0 ? h(letras()[D.treinos[p].id]) : '–';
-      const c = s.length ? 'feito' : i === dow && p >= 0 ? 'hoje' : p >= 0 && i > dow ? 'falta' : '';
-      return `<div>${d}<span class="bola c ${c}" aria-label="${s.length ? 'treinou' : p >= 0 ? 'treino ' + l : 'sem treino'}">${h(l)}</span></div>`;
+      const c = i === dow ? 'hoje' : s.length ? 'feito' : p >= 0 && i > dow ? 'falta' : ''; // hoje é sempre amarelo
+      return `<div${i === dow ? ' class="dia" aria-current="date"' : ''}>${d}<span class="bola c ${c}" aria-label="${s.length ? 'treinou' : p >= 0 ? 'treino ' + l : 'sem treino'}">${h(l)}</span></div>`;
     }).join('');
     const desenho = `<div class="pecas" style="height:56px;gap:3px" aria-hidden="true"><i style="width:22px;height:8px;background:#8C95A1"></i><i style="width:5px;height:20px;background:#8C95A1"></i><i style="width:13px;height:56px;background:#2F78D0"></i><i style="width:10px;height:42px;background:#24A35A"></i><i style="width:7px;height:28px;background:#F4F5F7"></i><i style="width:16px;height:8px;background:#8C95A1"></i></div>`;
     let titulo, miolo;

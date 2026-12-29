@@ -1,5 +1,5 @@
 // Guarda o app no celular para abrir sem internet. A cada versão nova, mudar VERSAO aqui e em dados.js.
-const VERSAO = '1.9.1';
+const VERSAO = '1.9.2';
 const CACHE = 'anilha-' + VERSAO;
 // As fotos dos exercícios ficam em um lugar à parte: não são baixadas de novo a cada versão.
 const FOTOS = 'fotos-anilha';
