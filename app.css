@@ -272,17 +272,17 @@ input::placeholder,textarea::placeholder{color:var(--cinza);opacity:1}
 .cd.feito b{background:var(--sel);color:var(--sel-t)}.cd.eh small{color:var(--tinta);font-weight:700}.cd.eh.feito b{background:#FFC61A;color:#14171C}.cd.eh:not(.feito) b{box-shadow:inset 0 0 0 2px var(--borda)}
 .engrenagem{margin-top:auto!important;color:var(--cinza);position:relative}.engrenagem[aria-current]{color:var(--tinta)}
 .icone{position:relative}.ponto::after{content:"";position:absolute;top:9px;right:8px;width:10px;height:10px;border-radius:50%;background:#FFC61A;border:2px solid var(--fundo)}
-#abertura{position:fixed;inset:0;z-index:30;background:var(--fundo);display:flex;align-items:center;justify-content:center;transition:opacity .34s ease-out;overflow:hidden}
-#abertura .cena{transition:transform .36s var(--mola);animation:baque .3s .52s ease-out}
+#abertura{position:fixed;inset:0;z-index:30;background:var(--fundo);display:flex;align-items:center;justify-content:center;transition:opacity .52s ease-out;overflow:hidden}
+#abertura .cena{transition:transform .54s var(--mola);animation:baque .46s .9s ease-out}
 #abertura.vai{opacity:0;pointer-events:none}#abertura.vai .cena{transform:scale(1.18)}
 .ferro{position:relative;width:260px;height:120px}
 .ferro i{position:absolute;top:50%;border-radius:6px}
-.haste{left:0;width:260px;height:12px;margin-top:-6px;background:#8C95A1;animation:haste .34s var(--mola) both}
+.haste{left:0;width:260px;height:12px;margin-top:-6px;background:#8C95A1;animation:haste .58s var(--mola) both}
 .p1{width:26px;height:112px;margin-top:-56px;background:#FFC61A}.p2{width:18px;height:76px;margin-top:-38px;background:var(--tinta)}
 .p1.e{left:54px}.p2.e{left:32px}.p1.d{right:54px}.p2.d{right:32px}
-.ferro .e{animation:encaixaE .36s .18s cubic-bezier(.3,0,.2,1) both}.ferro .d{animation:encaixaD .36s .18s cubic-bezier(.3,0,.2,1) both}
-.ferro .p2.e,.ferro .p2.d{animation-delay:.28s}
-.marca{overflow:hidden;text-align:center;font:800 58px/1.1 BarlowC;letter-spacing:-.5px;margin-top:18px}.marca span{display:block;animation:marcaSobe .42s .6s var(--mola) both}
+.ferro .e{animation:encaixaE .6s .34s cubic-bezier(.3,0,.2,1) both}.ferro .d{animation:encaixaD .6s .34s cubic-bezier(.3,0,.2,1) both}
+.ferro .p2.e,.ferro .p2.d{animation-delay:.52s}
+.marca{overflow:hidden;text-align:center;font:800 58px/1.1 BarlowC;letter-spacing:-.5px;margin-top:18px}.marca span{display:block;animation:marcaSobe .66s 1.04s var(--mola) both}
 @keyframes haste{from{transform:scaleX(0)}}
 @keyframes encaixaE{from{transform:translateX(-300px)}}
 @keyframes encaixaD{from{transform:translateX(300px)}}

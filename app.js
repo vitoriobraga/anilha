@@ -715,8 +715,8 @@ function abertura() {
   if (semAnim.matches || $('#abertura')) return;
   const e = document.createElement('div'); e.id = 'abertura'; e.setAttribute('aria-hidden', 'true');
   e.innerHTML = '<div class="cena"><div class="ferro"><i class="haste"></i><i class="p1 e"></i><i class="p2 e"></i><i class="p1 d"></i><i class="p2 d"></i></div><div class="marca"><span>Anilha</span></div></div>';
-  const some = () => { if (!e.classList.contains('vai')) { e.classList.add('vai'); setTimeout(() => e.remove(), 380); } };
-  e.addEventListener('pointerdown', some); document.body.append(e); setTimeout(some, 1200);
+  const some = () => { if (!e.classList.contains('vai')) { e.classList.add('vai'); setTimeout(() => e.remove(), 560); } };
+  e.addEventListener('pointerdown', some); document.body.append(e); setTimeout(some, 2100);
 }
 const visto = (v) => { try { if (v) localStorage.setItem('anilha-visto', v); return +localStorage.getItem('anilha-visto') || 0; } catch (e) { return 0; } };
 if (!D.ajustes.semAbertura && !D.atual && Date.now() - visto() > 18e4) abertura();
