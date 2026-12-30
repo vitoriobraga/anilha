@@ -273,6 +273,27 @@ input::placeholder,textarea::placeholder{color:var(--cinza);opacity:1}
 .cd.feito b{background:var(--sel);color:var(--sel-t)}.cd.eh small{color:var(--tinta);font-weight:700}.cd.eh.feito b{background:#FFC61A;color:#14171C}.cd.eh:not(.feito) b{box-shadow:inset 0 0 0 2px var(--borda)}
 .engrenagem{margin-top:auto!important;color:var(--cinza);position:relative}.engrenagem[aria-current]{color:var(--tinta)}
 .icone{position:relative}.ponto::after{content:"";position:absolute;top:9px;right:8px;width:10px;height:10px;border-radius:50%;background:#FFC61A;border:2px solid var(--fundo)}
+.descanso .abre{display:flex;align-items:center;gap:10px;padding:0 8px 0 0;font-weight:600;color:inherit;min-width:0}.descanso .abre em{font-style:normal}.descanso .abre b{margin:0;line-height:1;vertical-align:0}.abre svg{color:var(--cinza);flex-shrink:0}.fim .abre svg{visibility:hidden}
+.relgrande{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top)) 20px calc(12px + env(safe-area-inset-bottom));color:#F2F4F6}.relgrande[hidden]{display:none}
+.gfundo{position:absolute;inset:0;background:rgba(6,8,10,.72);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
+.gcentro{position:relative;display:flex;flex-direction:column;align-items:center;gap:18px;width:100%;max-width:340px;pointer-events:none}.gcentro>:is(.disco,.gbotoes,.gtempos,.gmini){pointer-events:auto}
+.disco{position:relative;width:min(74vw,300px,44dvh);aspect-ratio:1;container-type:inline-size;border-radius:50%;background:#14171C;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.disco svg{position:absolute;inset:0;transform:rotate(-90deg)}.disco circle{fill:none;stroke:#2E343D;stroke-width:4.5}
+.disco .anel{stroke:#74AEF2;stroke-linecap:round;stroke-dasharray:1 1;transition:stroke-dashoffset .25s linear,stroke .3s}
+.relgrande.livre .anel{stroke:transparent;transition:none}.relgrande.fim .anel{stroke:#FFC61A}
+.disco span{font-size:17px;font-weight:600;color:#A6AEB9}.disco b{font:800 39cqw/1 BarlowC;font-variant-numeric:tabular-nums;margin-bottom:9cqw}.disco b.longo{font-size:31cqw}.fim .disco b{color:#FFC61A;font-size:25cqw}.fim .disco span{display:none}.fim .disco b{margin:0}
+.gcentro p{margin:0;text-align:center;font-size:17px;font-weight:500;color:#C3C9D1}.gcentro p strong{display:block;font:800 30px/1.15 BarlowC;color:#F2F4F6;margin-top:2px;overflow-wrap:anywhere}
+.gbotoes{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.gtempos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+.gbotoes button,.gtempos button{height:56px;border-radius:16px;background:#2C333C;color:#F2F4F6;font-size:17px;font-weight:700}.gtempos button{font:700 24px BarlowC}.gtempos .ult{background:#F2F4F6;color:#14171C}
+.gmini{display:flex;align-items:center;gap:8px;height:48px;padding:0 20px 0 16px;border-radius:24px;background:#14171C;font-weight:600;color:#DDE1E6}
+.entra .gfundo{animation:some .32s ease-out}.entra .gcentro{animation:gentra .42s var(--mola)}@keyframes gentra{from{opacity:0;transform:scale(.88)}}
+.entra .gcentro>:not(.disco){animation:gpartes .4s .08s var(--mola) backwards}@keyframes gpartes{from{opacity:0;transform:translateY(16px)}}.entra.barra .gcentro{animation:none}
+.troca .gcentro>:not(.disco),.troca .disco b{animation:gpartes .32s var(--mola)}
+.relgrande.fim .disco{animation:gfim .5s ease-in-out}@keyframes gfim{40%{transform:scale(1.05)}}
+.relgrande.sai,.relgrande.sai *{pointer-events:none}.relgrande.sai .disco{animation:none}.relgrande.sai .gfundo{animation:gsome .34s ease-out forwards}.relgrande.sai .gcentro{animation:gfecha .3s ease-in forwards}.relgrande.sai.barra .gcentro{animation:none}.relgrande.sai.barra .gcentro>:not(.disco){animation:gsome .16s ease-out forwards}
+@keyframes gsome{to{opacity:0}}@keyframes gfecha{to{opacity:0;transform:scale(.92)}}
+@media (max-height:620px){.gcentro{gap:10px}.gbotoes button,.gtempos button{height:48px}.gmini{height:44px}.gcentro p strong{font-size:24px}}
+@media (max-width:360px){.descanso .abre em{display:none}}
 #abertura{position:fixed;inset:0;z-index:30;background:var(--fundo);display:flex;align-items:center;justify-content:center;transition:opacity .52s ease-out;overflow:hidden}
 #abertura .cena{transition:transform .54s var(--mola);animation:baque .46s .9s ease-out}
 #abertura.vai{opacity:0;pointer-events:none}#abertura.vai .cena{transform:scale(1.18)}

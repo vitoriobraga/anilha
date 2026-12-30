@@ -1,7 +1,7 @@
 const $ = (s, r = document) => r.querySelector(s);
 const h = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const svg = (d, t = 22, w = 2.2, cor = 'currentColor') => `<svg width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="${cor}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-const I = { lapis: 'M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.6zM14.5 6l3 3', envia: 'M12 15V3.5M8 7l4-4 4 4M6 11H5v9.5h14V11h-1', nota: 'M5 4h14v11l-5 5H5zM14 20v-5h5M8.5 8.5h7M8.5 12h4', engrenagem: 'M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6', menu: 'M4 7h16M4 12h16M4 17h16', perfil: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4.5 20.5c.8-3.8 3.8-5.7 7.5-5.7s6.7 1.9 7.5 5.7', foto: 'M4 8h3.5L9 5.5h6L16.5 8H20v11H4zM12 16.5a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4', copia: 'M8 8h11v11H8zM5 16V5h11', halter: 'M2 12h3M19 12h3M9.5 12h5M5 8v8M9.5 5v14M14.5 5v14M19 8v8', lista: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01', sobe: 'M4 18l5.5-6 4 3.5L20 7M15 7h5v5', seta: 'M9 5l7 7-7 7', volta: 'M15 5l-7 7 7 7', mais: 'M12 5v14M5 12h14', menos: 'M5 12h14', ok: 'M5 12.5l4.5 4.5L19 7', ajustes: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5', x: 'M7 7l10 10M17 7L7 17', cima: 'M6 15l6-6 6 6', baixo: 'M6 9l6 6 6-6', vai: 'M5 12h13M13 6l6 6-6 6',
+const I = { cresce: 'M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7', lapis: 'M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.6zM14.5 6l3 3', envia: 'M12 15V3.5M8 7l4-4 4 4M6 11H5v9.5h14V11h-1', nota: 'M5 4h14v11l-5 5H5zM14 20v-5h5M8.5 8.5h7M8.5 12h4', engrenagem: 'M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6', menu: 'M4 7h16M4 12h16M4 17h16', perfil: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4.5 20.5c.8-3.8 3.8-5.7 7.5-5.7s6.7 1.9 7.5 5.7', foto: 'M4 8h3.5L9 5.5h6L16.5 8H20v11H4zM12 16.5a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4', copia: 'M8 8h11v11H8zM5 16V5h11', halter: 'M2 12h3M19 12h3M9.5 12h5M5 8v8M9.5 5v14M14.5 5v14M19 8v8', lista: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01', sobe: 'M4 18l5.5-6 4 3.5L20 7M15 7h5v5', seta: 'M9 5l7 7-7 7', volta: 'M15 5l-7 7 7 7', mais: 'M12 5v14M5 12h14', menos: 'M5 12h14', ok: 'M5 12.5l4.5 4.5L19 7', ajustes: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5', x: 'M7 7l10 10M17 7L7 17', cima: 'M6 15l6-6 6 6', baixo: 'M6 9l6 6 6-6', vai: 'M5 12h13M13 6l6 6-6 6',
   Barra: 'M1.5 12h21M6 6v12M18 6v12M3.5 9v6M20.5 9v6', Halter: 'M9 12h6M9 6.5v11M15 6.5v11M5.5 9v6M18.5 9v6', Máquina: 'M5 21V3h14v18M8.5 11h7M8.5 14.5h7M8.5 18h7M12 3v8', Corpo: 'M12 6.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4M5 10h14M12 10v6M12 16l-3.5 5.5M12 16l3.5 5.5' };
 
 // ---------- navegação ----------
@@ -88,7 +88,50 @@ function cargaDe(e) { const u = ultima(e.id); return u ? maior(u) : 0; }
 const plano = (e, m = meta) => m(e) + (cargaDe(e) ? `, ${num(cargaDe(e))} kg` : '');
 // Descanso livre: depois da série, os tempos ficam à mão; o relógio mostra quanto já passou para quem prefere só olhar
 const TEMPOS = [30, 60, 90, 120, 150, 180];
-const descansoHtml = () => D.atual && !D.atual.descFim && D.atual.descEsc ? `<div class="descanso escolhe" id="escolhe"><div><span>Descanso<b>${mmss(Math.max(0, Math.floor((Date.now() - D.atual.descEsc) / 1000)))}</b></span><span><button data-a="outroTempo" aria-label="Outro tempo">Outro<em> tempo</em></button><button data-a="pular">Pular</button></span></div><div class="tempos">${TEMPOS.map((s) => `<button data-a="descansar:${s}" aria-label="Descansar ${mmss(s)}"${s === D.atual.descUlt ? ' class="ult"' : ''}>${mmss(s)}</button>`).join('')}</div></div>` : D.atual && D.atual.descFim ? '<div class="descanso" id="desc"><span>Descanso<b></b></span><span><button data-a="mais30">+30 s</button><button data-a="pular">Pular</button></span><i style="width:' + Math.max(0, Math.min(100, (D.atual.descFim - Date.now()) / 10 / D.atual.descTot)) + '%"></i></div>' : '';
+const descansoHtml = () => D.atual && !D.atual.descFim && D.atual.descEsc ? `<div class="descanso escolhe" id="escolhe"><div><button class="abre" data-a="ampliar" aria-label="Ver o descanso em tamanho grande"><em>Descanso</em><b>${mmss(Math.max(0, Math.floor((Date.now() - D.atual.descEsc) / 1000)))}</b>${svg(I.cresce, 18, 2.2)}</button><span><button data-a="outroTempo" aria-label="Outro tempo">Outro<em> tempo</em></button><button data-a="pular">Pular</button></span></div><div class="tempos">${TEMPOS.map((s) => `<button data-a="descansar:${s}" aria-label="Descansar ${mmss(s)}"${s === D.atual.descUlt ? ' class="ult"' : ''}>${mmss(s)}</button>`).join('')}</div></div>` : D.atual && D.atual.descFim ? '<div class="descanso" id="desc"><button class="abre" data-a="ampliar" aria-label="Ver o descanso em tamanho grande"><em>Descanso</em><b></b>' + svg(I.cresce, 18, 2.2) + '</button><span><button data-a="mais30">+30 s</button><button data-a="pular">Pular</button></span><i style="width:' + Math.max(0, Math.min(100, (D.atual.descFim - Date.now()) / 10 / D.atual.descTot)) + '%"></i></div>' : '';
+
+// Descanso grande, para ver de longe: aparece ao concluir a série. Minimizar vale para o resto do treino, até abrir de novo pela barra.
+let gModo = '', gDaBarra = false;
+// Quanto o círculo precisa andar e encolher para virar o tempo da barra: minimizar e abrir são o mesmo movimento, ida e volta
+function ateBarra(disco) {
+  const b = $('#app .descanso .abre b'); if (!b || !disco) return null; const r = b.getBoundingClientRect(), d = disco.getBoundingClientRect();
+  return `translate(${r.left + r.width / 2 - d.left - d.width / 2}px,${r.top + r.height / 2 - d.top - d.height / 2}px) scale(${Math.max(.12, r.width / d.width)})`;
+}
+function proximaSerie() {
+  const A = D.atual, x = A.ex[A.i], f = x.feitas.length;
+  if (pronto(x)) { const o = [...A.ex.slice(A.i + 1), ...A.ex.slice(0, A.i)].find((q) => !pronto(q)); return o ? ['Próximo exercício', D.exercicios[o.exId].nome] : ['', '']; }
+  const e = D.exercicios[x.exId], q = seriesDe(e)[f], v = valor(x, e, '');
+  return [`Próxima: série ${f + 1}${e.lista && q ? ', ' + TIPOS[q.tipo].toLowerCase() : ''}`, v];
+}
+function grande() {
+  const A = D.atual, g = $('#grande'), falta = A && A.descFim ? (A.descFim - Date.now()) / 1000 : 0;
+  const m = !A || A.descMini || !['exec', 'treino'].includes(tela.n) ? '' : A.descFim ? (falta > -4 ? 'desc' : '') : A.descEsc ? 'esc' : '';
+  if (m !== gModo) {
+    if (!m) {
+      if (!semAnim.matches && g.firstElementChild) {
+        const alvo = A && A.descMini ? ateBarra($('.disco', g)) : null, c = g.cloneNode(true); c.id = ''; c.className = 'relgrande sai' + (alvo ? ' barra' : '') + (g.classList.contains('fim') ? ' fim' : ''); c.setAttribute('aria-hidden', 'true'); document.body.append(c);
+        if (alvo) $('.disco', c).animate([{ transform: 'none', opacity: 1 }, { opacity: 1, offset: .6 }, { transform: alvo, opacity: 0 }], { duration: 360, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' });
+        setTimeout(() => c.remove(), 380);
+      }
+      g.hidden = true; g.innerHTML = '';
+    } else {
+      const [a, b] = proximaSerie(), entra = !gModo;
+      g.className = 'relgrande' + (!entra ? ' troca' : gDaBarra ? ' entra barra' : ' entra'); g.hidden = false;
+      g.innerHTML = `<div class="gfundo" data-a="minimizar"></div><div class="gcentro" role="dialog" aria-label="Descanso"><div class="disco"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47"/><circle class="anel" cx="50" cy="50" r="47" pathLength="1"/></svg><span>Descanso</span><b></b></div>
+        ${a ? `<p><span>${a}</span>${b ? `<strong>${h(b)}</strong>` : ''}</p>` : ''}
+        ${m === 'esc' ? `<div class="gtempos">${TEMPOS.map((s) => `<button data-a="descansar:${s}" aria-label="Descansar ${mmss(s)}"${s === A.descUlt ? ' class="ult"' : ''}>${mmss(s)}</button>`).join('')}</div>` : ''}
+        <div class="gbotoes">${m === 'esc' ? '<button data-a="outroTempo">Outro tempo</button>' : '<button data-a="mais30">+30 s</button>'}<button data-a="pular">Pular</button></div>
+        <button class="gmini" data-a="minimizar">${svg(I.baixo, 20, 2.4)}Minimizar</button></div>`;
+    }
+    if (m && gDaBarra && !semAnim.matches) { const de = ateBarra($('.disco', g)); if (de) $('.disco', g).animate([{ transform: de, opacity: 0 }, { opacity: 1, offset: .3 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
+    gModo = m;
+  }
+  gDaBarra = false;
+  if (!m) return;
+  const fim = m === 'desc' && falta <= 0, t = m === 'esc' ? mmss(Math.max(0, Math.floor((Date.now() - A.descEsc) / 1000))) : fim ? 'Acabou' : mmss(Math.ceil(falta));
+  g.classList.toggle('fim', fim); g.classList.toggle('livre', m === 'esc'); const n = $('.disco b', g); n.textContent = t; n.className = t.length > 4 ? 'longo' : '';
+  $('.anel', g).style.strokeDashoffset = fim || m === 'esc' ? 0 : 1 - Math.max(0, Math.min(1, falta / A.descTot));
+}
 
 // ---------- fotos ----------
 // g:nome = foto pronta (dois quadros que se alternam); m:id = foto da pessoa, guardada no aparelho (IndexedDB)
@@ -405,6 +448,8 @@ const ACOES = {
   },
   mais30() { const A = D.atual; A.descFim = Math.max(Date.now(), A.descFim) + 30000; A.descTot = Math.max(A.descTot, (A.descFim - Date.now()) / 1000); tocou = false; gravar(); },
   pular() { D.atual.descFim = D.atual.descEsc = 0; gravar(); },
+  minimizar() { D.atual.descMini = true; gravar(); },
+  ampliar() { const A = D.atual; if (A.descFim && A.descFim <= Date.now()) return; delete A.descMini; gDaBarra = true; gravar(); },
   descTravado() { avisar('Está ligado em Ajustes, Descanso livre em tudo'); },
   outroTempo() {
     const s = D.ajustes.descOutro || D.atual.descUlt || 60, campo = (id, n, v) => `<label><input id="${id}" data-c="tempo" inputmode="numeric" autocomplete="off" maxlength="2" value="${v}">${n}</label>`;
@@ -581,7 +626,7 @@ document.addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-a]'); if (!b) return; const [a, ...p] = b.dataset.a.split(':'), antes = estado(b); ACOES[a](...p);
   if (antes !== null) { const n = [...document.querySelectorAll('#folha [data-a],#app [data-a]')].find((x) => x.dataset.a === b.dataset.a); if (n && estado(n) !== antes) n.classList.add('mudou'); }
 });
-document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !$('#folha').hidden) fechar(); if (ev.key === 'Enter' && ev.target.matches('input,textarea')) { ev.preventDefault(); ev.target.blur(); } });
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { if (!$('#folha').hidden) fechar(); else if (gModo) ACOES.minimizar(); } if (ev.key === 'Enter' && ev.target.matches('input,textarea')) { ev.preventDefault(); ev.target.blur(); } });
 document.addEventListener('focusin', (ev) => { if (ev.target.matches('.passo input,.faixa input,.tempo input')) ev.target.select(); });
 document.addEventListener('input', (ev) => {
   const c = ev.target.dataset.c, v = ev.target.value; if (!c) return;
@@ -637,7 +682,7 @@ function apito() {
   } catch (e) { /* sem som */ }
 }
 function tique() {
-  const A = D.atual; if (!A) return;
+  grande(); const A = D.atual; if (!A) return;
   const r = $('#relogio'); if (r) r.textContent = mmss((Date.now() - A.ini) / 1000);
   if (A.descEsc && !A.descFim) { const s = (Date.now() - A.descEsc) / 1000, p = $('#escolhe'); if (s > 900) { A.descEsc = 0; salvar(); if (p) p.remove(); } else if (p) $('b', p).textContent = mmss(Math.max(0, Math.floor(s))); return; }
   if (!A.descFim) return; const falta = (A.descFim - Date.now()) / 1000, d = $('#desc');
