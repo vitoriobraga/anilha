@@ -282,7 +282,7 @@ input::placeholder,textarea::placeholder{color:var(--cinza);opacity:1}
 .disco .anel{stroke:#74AEF2;stroke-linecap:round;stroke-dasharray:1 1;transition:stroke-dashoffset .25s linear,stroke .3s}
 .relgrande.livre .anel{stroke:transparent;transition:none}.relgrande.fim .anel{stroke:#FFC61A}
 .disco span{font-size:17px;font-weight:600;color:#A6AEB9}.disco b{font:800 39cqw/1 BarlowC;font-variant-numeric:tabular-nums;margin-bottom:9cqw}.disco b.longo{font-size:31cqw}.fim .disco b{color:#FFC61A;font-size:25cqw}.fim .disco span{display:none}.fim .disco b{margin:0}
-.gcentro p{margin:0;text-align:center;font-size:17px;font-weight:500;color:#C3C9D1}.gcentro p strong{display:block;font:800 30px/1.15 BarlowC;color:#F2F4F6;margin-top:2px;overflow-wrap:anywhere}
+.gcentro p{margin:0;text-align:center;font-size:17px;font-weight:500;color:#C3C9D1}.gcentro p strong{display:block;font:800 27px/1.15 BarlowC;color:#F2F4F6;margin-top:2px;overflow-wrap:anywhere}
 .gbotoes{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.gtempos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
 .gbotoes button,.gtempos button{height:56px;border-radius:16px;background:#2C333C;color:#F2F4F6;font-size:17px;font-weight:700}.gtempos button{font:700 24px BarlowC}.gtempos .ult{background:#F2F4F6;color:#14171C}
 .gmini{display:flex;align-items:center;gap:8px;height:48px;padding:0 20px 0 16px;border-radius:24px;background:#14171C;font-weight:600;color:#DDE1E6}

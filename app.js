@@ -45,9 +45,9 @@ function fechar() {
   if (srEd !== null) { srEd = null; arrumarLista(); desenhar(); } if (focoAntes && focoAntes.isConnected) focoAntes.focus({ preventScroll: true });
 }
 let aoConfirmar = null, srEd = null;
-function confirmar(titulo, texto, sim, fn, perigo = true) {
+function confirmar(titulo, texto, sim, fn, perigo = true, nao = 'Cancelar') {
   aoConfirmar = fn;
-  folha(`<h2>${h(titulo)}</h2><p class="sub">${h(texto)}</p><button class="botao ${perigo ? 'vazado perigo' : 'amarelo'}" data-a="confirma">${h(sim)}</button><button class="botao texto" data-a="fecha">Cancelar</button>`);
+  folha(`<h2>${h(titulo)}</h2><p class="sub">${h(texto)}</p><button class="botao ${perigo ? 'vazado perigo' : 'amarelo'}" data-a="confirma">${h(sim)}</button><button class="botao texto" data-a="fecha">${nao}</button>`);
 }
 
 // ---------- pedaços ----------
@@ -100,7 +100,7 @@ function ateBarra(disco) {
 function proximaSerie() {
   const A = D.atual, x = A.ex[A.i], f = x.feitas.length;
   if (pronto(x)) { const o = [...A.ex.slice(A.i + 1), ...A.ex.slice(0, A.i)].find((q) => !pronto(q)); return o ? ['Próximo exercício', D.exercicios[o.exId].nome] : ['', '']; }
-  const e = D.exercicios[x.exId], q = seriesDe(e)[f], v = valor(x, e, '');
+  const e = D.exercicios[x.exId], q = seriesDe(e)[f], u = ultima(e.id), v = u && u[f] ? 'Último treino: ' + valor(u[f], e) : q && q.reps ? 'Meta: ' + repsTxt(q) + ' reps' : '';
   return [`Próxima: série ${f + 1}${e.lista && q ? ', ' + TIPOS[q.tipo].toLowerCase() : ''}`, v];
 }
 function grande() {
@@ -233,11 +233,11 @@ const TELAS = {
     for (let k = 0; k < tot; k++) {
       const s = x.feitas[k], q = pl[k], nome = `<span>Série ${k + 1}${e.lista ? `<small>${q ? TIPOS[q.tipo] : 'Extra'}</small>` : ''}</span>`;
       l += s ? `<button class="serie" data-a="editarSerie:${k}" aria-label="Série ${k + 1} feita, tocar para corrigir">${nome}${antes(k)}<b>${mostra(s, e)}${sobe(s, k)}${k === rk ? SELO : ''}</b><span class="tique">${svg(I.ok, 16, 3.2, '#fff')}</span></button>`
-        : `<div class="serie ${k === f && faz ? 'agora' : 'depois'}">${nome}${antes(k)}<b${k === f ? ' id="agora"' : ''}>${k === f && faz ? mostra(x, e, 'livre') : repsTxt(q) + (q.reps ? ' reps' : '')}</b></div>`;
+        : `<div class="serie ${k === f && faz ? 'agora' : 'depois'}">${nome}${antes(k)}<b${k === f ? ' id="agora"' : ''}>${k === f && faz ? agoraTxt(x) : repsTxt(q) + (q.reps ? ' reps' : '')}</b></div>`;
     }
     if (u && u.length > tot) l += `<p class="sub maisAntes">No último treino você fez ${u.length} séries.</p>`;
     if (uv && uv.e.nota) l = `<p class="obsAntes">${svg(I.nota, 17, 2)}<span><small>Observação do último treino</small>${h(uv.e.nota)}</span></p>` + l;
-    const campo = (k, v, un, n) => `<div class="passo"><button data-r="${k}:-1" aria-label="Diminuir ${n}">${svg(I.menos, 24, 2.6)}</button><label><input data-c="${k}" inputmode="${k === 'kg' ? 'decimal' : 'numeric'}" autocomplete="off" aria-label="${n}" placeholder="${k === 'kg' ? '0' : '–'}" value="${v}">${un}</label><button data-r="${k}:1" aria-label="Aumentar ${n}">${svg(I.mais, 24, 2.6)}</button></div>`;
+    const campo = (k, v, un, n) => `<div class="passo"><button data-r="${k}:-1" aria-label="Diminuir ${n}">${svg(I.menos, 24, 2.6)}</button><label><input data-c="${k}" inputmode="${k === 'kg' ? 'decimal' : 'numeric'}" autocomplete="off" aria-label="${n}" placeholder="0" value="${v}">${un}</label><button data-r="${k}:1" aria-label="Aumentar ${n}">${svg(I.mais, 24, 2.6)}</button></div>`;
     const todos = A.ex.every(pronto);
     return topo('Exercícios', '<span class="relogio" id="relogio" aria-label="Tempo de treino"></span>') + `<div class="tela" style="gap:14px"><div class="barras" aria-hidden="true">${A.ex.map((y, k) => `<i class="${pronto(y) ? 'ok' : k === A.i ? 'eu' : ''}"></i>`).join('')}</div>
       <div class="bloco" style="gap:4px"><h1 style="font-size:${e.nome.length > 60 ? 24 : e.nome.length > 32 ? 30 : 38}px">${h(e.nome)}</h1><div class="info"><div><span class="sub">${!e.lista ? 'Meta: ' + meta(e) : ag ? `Agora: ${TIPOS[ag.tipo].toLowerCase()}, ${ag.reps ? repsTxt(ag) + ' reps' : repsTxt(ag) === 'livre' ? 'reps livres' : 'máx. de reps'}` : 'Séries do plano feitas'}</span>${u ? '' : '<span class="sub">Primeira vez neste exercício</span>'}${e.obs ? `<span class="sub">${h(e.obs)}</span>` : ''}</div>${mi ? `<button data-a="verFoto" aria-label="Ver a imagem do exercício">${mi}</button>` : ''}</div></div>
@@ -401,17 +401,13 @@ function pesoHtml() {
   return `<div class="bloco" style="gap:8px">${D.pesos.length > 1 ? curva(D.pesos, (q) => q.kg, 'kg', 'Peso corporal', u.kg, 'registro') : `<div class="cartao">${linha('raiz:perfil', 'Peso corporal: ' + num(u.kg) + ' kg', 'Mude o peso no Perfil para ver a evolução')}</div>`}</div>`;
 }
 
-// Com séries diferentes, deixa prontas as repetições da próxima e, se o tipo mudou, a carga usada nesse tipo na última vez
-function preparar(x) {
-  const e = D.exercicios[x.exId], k = x.feitas.length, p = e.lista && e.lista[k]; if (!p) { if (!e.lista && !e.reps) x.reps = 0; return; }
-  x.reps = p.repsMax || p.reps || 0; // livre começa em branco: conta quem quiser
-  if (k && e.lista[k - 1].tipo === p.tipo) return;
-  const u = (ultima(e.id) || []).filter((s) => (s.tipo || 'normal') === p.tipo);
-  if (u.length) x.kg = maior(u); else if (!k && leve(p)) x.kg = 0;
+// Toda série começa zerada: nada é preenchido pelo último treino nem pela meta, para só ficar o que foi feito de verdade
+function preparar(x) { x.kg = 0; x.reps = 0; }
+// Série de agora na lista: a meta enquanto nada foi preenchido, depois o que está nos campos
+function agoraTxt(x) {
+  const e = D.exercicios[x.exId], q = seriesDe(e)[x.feitas.length];
+  return x.kg || x.reps ? (ultima(e.id) ? valorCurto : valor)(x, e, 'livre') : q ? repsTxt(q) + (q.reps ? ' reps' : '') : '–';
 }
-// A série de agora não tem meta de repetições?
-function livreAgora(x) { const l = seriesDe(D.exercicios[x.exId]), s = l[Math.min(x.feitas.length, l.length - 1)]; return !s.reps; }
-const repsAntes = (x) => { const u = [...x.feitas].reverse().find((s) => s.reps) || (ultima(x.exId) || []).find((s) => s.reps); return u ? u.reps : 10; };
 function arrumarLista() { if (rascEx && rascEx.lista) { rascEx.lista = rascEx.lista.map((s) => ({ ...s, ...faixa(s.reps, s.repsMax) })); rascEx.series = rascEx.lista.length; } }
 function folhaSr() {
   const i = srEd, l = rascEx.lista, s = l[i], f = $('#folha>div'), ks = Object.keys(TIPOS);
@@ -427,8 +423,7 @@ const letraLivre = () => letras(porDia([...D.treinos.filter((t) => t.id !== rasc
 // ---------- ações ----------
 function comecar(id) {
   const t = treino(id);
-  D.atual = { treinoId: id, letra: letras()[id], nome: t.nome, ini: Date.now(), i: 0, descFim: 0, descTot: 0, descEsc: 0, descUlt: 0, sens: '', nota: '', ex: t.ex.map((i) => { const e = D.exercicios[i]; return { exId: i, kg: cargaDe(e), reps: e.repsMax || e.reps || 0, feitas: [] }; }) };
-  D.atual.ex.forEach(preparar);
+  D.atual = { treinoId: id, letra: letras()[id], nome: t.nome, ini: Date.now(), i: 0, descFim: 0, descTot: 0, descEsc: 0, descUlt: 0, sens: '', nota: '', ex: t.ex.map((i) => { const e = D.exercicios[i]; return { exId: i, kg: 0, reps: 0, feitas: [] }; }) };
   salvar(); pilha = [{ n: 'hoje' }]; tela = { n: 'treino' }; desenhar('vai');
 }
 const ACOES = {
@@ -439,7 +434,12 @@ const ACOES = {
   extra() { tela.extra = true; desenhar(); },
   concluir(sem) {
     const A = D.atual, x = A.ex[A.i], e = D.exercicios[x.exId];
-    if (!x.kg && e.equip !== 'Corpo' && !sem) return confirmar(e.equip === 'Barra' ? 'Só com a barra?' : 'Concluir sem carga?', e.equip === 'Barra' ? 'Você não colocou anilhas nesta série.' : 'Você ainda não colocou o peso desta série.', e.equip === 'Barra' ? 'Concluir só com a barra' : 'Concluir sem carga', () => ACOES.concluir(true), false);
+    // Uma pergunta só, mesmo quando falta mais de uma coisa; sempre dá para concluir zerado
+    const semKg = !x.kg && e.equip !== 'Corpo', barra = e.equip === 'Barra';
+    if (!sem && (semKg || !x.reps)) return confirmar(
+      semKg && !x.reps ? 'Concluir sem preencher?' : semKg ? (barra ? 'Só com a barra?' : 'Concluir sem carga?') : 'Concluir sem repetições?',
+      semKg && !x.reps ? 'Você ainda não colocou a carga nem as repetições desta série.' : semKg ? (barra ? 'Você não colocou anilhas nesta série.' : 'Você ainda não colocou o peso desta série.') : 'Você ainda não colocou as repetições desta série.',
+      semKg && !x.reps ? 'Concluir zerado' : semKg ? (barra ? 'Concluir só com a barra' : 'Concluir sem carga') : 'Concluir sem repetições', () => ACOES.concluir(true), false, 'Voltar');
     const pl = seriesDe(e), s = pl[x.feitas.length], desc = (s || pl[pl.length - 1]).descanso;
     x.feitas.push({ kg: x.kg, reps: x.reps, t: Date.now(), ...(s && s.tipo !== 'normal' ? { tipo: s.tipo } : {}) }); tela.extra = false; preparar(x);
     const acabou = A.ex.every(pronto);
@@ -600,7 +600,7 @@ function passo(k, d) {
   const A = D.atual, x = A && A.ex[A.i], r = rascEx;
   switch (k) {
     case 'kg': x.kg = red(x.kg + d * PASSO[D.exercicios[x.exId].equip]); return gravar();
-    case 'reps': x.reps = x.reps ? red(x.reps + d, livreAgora(x) ? 0 : 1) : d > 0 ? repsAntes(x) : 0; return gravar();
+    case 'reps': x.reps = red(x.reps + d); return gravar();
     case 'sk': serieEd.kg = red(serieEd.kg + d * PASSO[serieEd.equip]); return folhaSerie();
     case 'sr': serieEd.reps = red(serieEd.reps + d); return folhaSerie();
     case 'fs': r.series = Math.min(20, red(r.series + d, 1)); break;
@@ -638,8 +638,11 @@ document.addEventListener('input', (ev) => {
   else if (c === 'srDe') rascEx.lista[srEd].reps = v; else if (c === 'srAte') rascEx.lista[srEd].repsMax = v;
   else if (c === 'busca') { tela.q = v; $('#gal').innerHTML = galeriaHtml(); document.querySelectorAll('.fichas button').forEach((b, i) => b.setAttribute('aria-pressed', !v && MUSCULOS[i] === tela.m)); }
   else if (c[0] === 'p' && c in PERFIL) { PERFIL[c](D.perfil, v); salvar(); }
-  else if (c === 'reps' && !v.trim() && livreAgora(D.atual.ex[D.atual.i])) { const x = D.atual.ex[D.atual.i]; x.reps = 0; salvar(); const g = $('#agora'); if (g && !g.parentElement.matches('.depois')) g.textContent = (ultima(x.exId) ? valorCurto : valor)(x, D.exercicios[x.exId], 'livre'); }
-  else { const n = parseFloat(v.replace(',', '.')), x = D.atual.ex[D.atual.i]; if (Number.isFinite(n) && n >= 0 && n < 2000) { if (c === 'kg') x.kg = red(n); else x.reps = Math.max(1, Math.round(n)); salvar(); const g = $('#agora'); if (g && !g.parentElement.matches('.depois')) g.textContent = (ultima(x.exId) ? valorCurto : valor)(x, D.exercicios[x.exId], 'livre'); } }
+  else {
+    const n = v.trim() ? parseFloat(v.replace(',', '.')) : 0, x = D.atual.ex[D.atual.i]; if (!(n >= 0 && n < 2000)) return;
+    if (c === 'kg') x.kg = red(n); else x.reps = Math.round(n);
+    salvar(); const g = $('#agora'); if (g && !g.parentElement.matches('.depois')) g.textContent = agoraTxt(x);
+  }
 });
 document.addEventListener('change', (ev) => { if (ev.target.dataset.c === 'pPeso') { anotarPeso(D); salvar(); } if (tela.n === 'perfil' && ev.target.matches('#app input')) setTimeout(() => { if (tela.n === 'perfil' && !document.activeElement.matches('#app input:not([type=date])')) desenhar(); }, 120); if (ev.target.matches('.passo input')) setTimeout(() => { if (tela.n === 'exec' && !document.activeElement.matches('.passo input')) desenhar(); }, 120); });
 function sugerir(v) {
