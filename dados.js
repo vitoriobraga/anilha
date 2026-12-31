@@ -1,5 +1,5 @@
 // Dados do Anilha: tudo fica só no aparelho (localStorage).
-const VERSAO = '1.13.0';
+const VERSAO = '1.13.1';
 const CHAVE = 'anilha';
 const VAZIO = () => ({ v: 1, ajustes: { tema: 'escuro', som: true, tela: true, backup: null }, perfil: { nome: '', nasc: '', peso: null, altura: null, foto: '' }, exercicios: {}, pesos: [], treinos: [], sessoes: [], atual: null });
 const MUSCULOS = ['Peito', 'Costas', 'Ombros', 'Bíceps', 'Tríceps', 'Pernas', 'Glúteos', 'Abdome'];

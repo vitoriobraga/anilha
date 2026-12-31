@@ -241,7 +241,7 @@ const TELAS = {
     } else if (hj) {
       const ex = hj.ex.map((i) => D.exercicios[i]), dur = duracao(hj, ex);
       titulo = hj.nome;
-      miolo = `<div class="forte bloco"><div class="cabeca"><div><h2 class="c" style="font-size:30px;line-height:1">Treino ${h(letras()[hj.id])}</h2><span class="sub">${plural(ex.length, 'exercício', 'exercícios')}, cerca de ${dur} min</span></div>${desenho}</div><div>${ex.map((e) => `<div class="linha" style="border-top:1px solid var(--forte-linha)"><span>${h(e.nome)}</span><b>${plano(e, metaCurta)}</b></div>`).join('')}</div><button class="botao amarelo" data-a="comecar:${hj.id}">Começar treino</button></div>`;
+      miolo = `<div class="forte bloco"><div class="cabeca"><div><h2 class="c" style="font-size:30px;line-height:1">Treino ${h(letras()[hj.id])}</h2><span class="sub">${plural(ex.length, 'exercício', 'exercícios')}, cerca de ${dur} min</span></div>${desenho}</div><div class="exHoje">${ex.map((e) => `<div><span>${h(e.nome)}</span><b>${metaCurta(e)}${cargaDe(e) ? `<small>${num(cargaDe(e))} kg</small>` : ''}</b></div>`).join('')}</div><button class="botao amarelo" data-a="comecar:${hj.id}">Começar treino</button></div>`;
     } else if (!D.treinos.some((t) => t.ex.length)) {
       titulo = 'Bora treinar';
       miolo = `<div class="vazio"><h2>Monte seu primeiro treino</h2><p class="sub">Dê um nome, escolha os dias e coloque os exercícios. Depois é só abrir o app no dia e começar.</p><button class="botao amarelo" data-a="${D.treinos.length ? 'raiz:treinos' : 'novoTreino'}">Montar treino</button></div>`;
