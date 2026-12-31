@@ -1,7 +1,7 @@
 const $ = (s, r = document) => r.querySelector(s);
 const h = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const svg = (d, t = 22, w = 2.2, cor = 'currentColor') => `<svg width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="${cor}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-const I = { peso: 'M8.2 10L7.4 5.9a2 2 0 0 1 2-2.4h5.2a2 2 0 0 1 2 2.4L15.8 10M12 20.7a6.1 6.1 0 1 0 0-12.2 6.1 6.1 0 0 0 0 12.2', lixo: 'M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.9 12.5h9.2L17.5 7M10.2 10.8v5M13.8 10.8v5', cresce: 'M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7', lapis: 'M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.6zM14.5 6l3 3', envia: 'M12 15V3.5M8 7l4-4 4 4M6 11H5v9.5h14V11h-1', nota: 'M5 4h14v11l-5 5H5zM14 20v-5h5M8.5 8.5h7M8.5 12h4', engrenagem: 'M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6', menu: 'M4 7h16M4 12h16M4 17h16', perfil: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4.5 20.5c.8-3.8 3.8-5.7 7.5-5.7s6.7 1.9 7.5 5.7', foto: 'M4 8h3.5L9 5.5h6L16.5 8H20v11H4zM12 16.5a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4', copia: 'M8 8h11v11H8zM5 16V5h11', halter: 'M2 12h3M19 12h3M9.5 12h5M5 8v8M9.5 5v14M14.5 5v14M19 8v8', lista: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01', sobe: 'M4 18l5.5-6 4 3.5L20 7M15 7h5v5', seta: 'M9 5l7 7-7 7', volta: 'M15 5l-7 7 7 7', mais: 'M12 5v14M5 12h14', menos: 'M5 12h14', ok: 'M5 12.5l4.5 4.5L19 7', ajustes: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5', x: 'M7 7l10 10M17 7L7 17', cima: 'M6 15l6-6 6 6', baixo: 'M6 9l6 6 6-6', vai: 'M5 12h13M13 6l6 6-6 6',
+const I = { recebe: 'M12 3.5V15M8 11.5l4 4 4-4M6 11H5v9.5h14V11h-1', peso: 'M8.2 10L7.4 5.9a2 2 0 0 1 2-2.4h5.2a2 2 0 0 1 2 2.4L15.8 10M12 20.7a6.1 6.1 0 1 0 0-12.2 6.1 6.1 0 0 0 0 12.2', lixo: 'M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.9 12.5h9.2L17.5 7M10.2 10.8v5M13.8 10.8v5', cresce: 'M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7', lapis: 'M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.6zM14.5 6l3 3', envia: 'M12 15V3.5M8 7l4-4 4 4M6 11H5v9.5h14V11h-1', nota: 'M5 4h14v11l-5 5H5zM14 20v-5h5M8.5 8.5h7M8.5 12h4', engrenagem: 'M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6', menu: 'M4 7h16M4 12h16M4 17h16', perfil: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4.5 20.5c.8-3.8 3.8-5.7 7.5-5.7s6.7 1.9 7.5 5.7', foto: 'M4 8h3.5L9 5.5h6L16.5 8H20v11H4zM12 16.5a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4', copia: 'M8 8h11v11H8zM5 16V5h11', halter: 'M2 12h3M19 12h3M9.5 12h5M5 8v8M9.5 5v14M14.5 5v14M19 8v8', lista: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01', sobe: 'M4 18l5.5-6 4 3.5L20 7M15 7h5v5', seta: 'M9 5l7 7-7 7', volta: 'M15 5l-7 7 7 7', mais: 'M12 5v14M5 12h14', menos: 'M5 12h14', ok: 'M5 12.5l4.5 4.5L19 7', ajustes: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5', x: 'M7 7l10 10M17 7L7 17', cima: 'M6 15l6-6 6 6', baixo: 'M6 9l6 6 6-6', vai: 'M5 12h13M13 6l6 6-6 6',
   Barra: 'M1.5 12h21M6 6v12M18 6v12M3.5 9v6M20.5 9v6', Halter: 'M9 12h6M9 6.5v11M15 6.5v11M5.5 9v6M18.5 9v6', Máquina: 'M5 21V3h14v18M8.5 11h7M8.5 14.5h7M8.5 18h7M12 3v8', Corpo: 'M12 6.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4M5 10h14M12 10v6M12 16l-3.5 5.5M12 16l3.5 5.5' };
 
 // ---------- navegação ----------
@@ -131,6 +131,40 @@ function grande() {
   const fim = m === 'desc' && falta <= 0, t = m === 'esc' ? mmss(Math.max(0, Math.floor((Date.now() - A.descEsc) / 1000))) : fim ? 'Acabou' : mmss(Math.ceil(falta));
   g.classList.toggle('fim', fim); g.classList.toggle('livre', m === 'esc'); const n = $('.disco b', g); n.textContent = t; n.className = t.length > 4 ? 'longo' : '';
   $('.anel', g).style.strokeDashoffset = fim || m === 'esc' ? 0 : 1 - Math.max(0, Math.min(1, falta / A.descTot));
+}
+
+// Arrastar para mudar a ordem: a linha segue o dedo, as outras abrem espaço, e perto das bordas a tela rola sozinha
+let arrasto = null;
+document.addEventListener('pointerdown', (ev) => {
+  const a = ev.target.closest('.alca'); if (!a || arrasto || (ev.button || 0) > 0) return; ev.preventDefault();
+  const ls = [...$('#ordem').children], i = +a.dataset.i, t = $('.tela'); try { a.setPointerCapture(ev.pointerId); } catch (e) { /* segue sem captura */ }
+  arrasto = { ls, i, j: i, t, y0: ev.clientY, y: ev.clientY, s0: t.scrollTop, tops: ls.map((l) => l.offsetTop), hs: ls.map((l) => l.offsetHeight) };
+  $('#ordem').classList.add('mexendo'); ls[i].classList.add('solta'); vibrar(); requestAnimationFrame(rolarArrasto);
+});
+const vibrar = () => { try { navigator.vibrate && navigator.vibrate(8); } catch (e) { /* sem vibração */ } };
+function moverArrasto() {
+  const { ls, i, t, tops, hs } = arrasto, n = ls.length - 1;
+  const d = Math.max(tops[0] - tops[i], Math.min(tops[n] + hs[n] - tops[i] - hs[i], arrasto.y - arrasto.y0 + t.scrollTop - arrasto.s0)), topo1 = tops[i] + d, base = topo1 + hs[i]; // troca quando a borda da linha passa do meio da vizinha
+  let j = i; ls.forEach((_, k) => { const c = tops[k] + hs[k] / 2; if (k < i && topo1 < c) j = Math.min(j, k); if (k > i && base > c) j = Math.max(j, k); });
+  if (j !== arrasto.j) { arrasto.j = j; vibrar(); }
+  ls.forEach((l, k) => { l.style.transform = k === i ? `translateY(${d}px) scale(1.02)` : k > i && k <= j ? `translateY(${-hs[i]}px)` : k < i && k >= j ? `translateY(${hs[i]}px)` : ''; });
+}
+function rolarArrasto() {
+  if (!arrasto || arrasto.fim) return; const { t, y } = arrasto, r = t.getBoundingClientRect(), v = y < r.top + 70 ? y - r.top - 70 : y > r.bottom - 70 ? y - r.bottom + 70 : 0;
+  if (v) { t.scrollTop += Math.max(-12, Math.min(12, v / 5)); moverArrasto(); } requestAnimationFrame(rolarArrasto);
+}
+document.addEventListener('pointermove', (ev) => { if (arrasto && !arrasto.fim) { arrasto.y = ev.clientY; moverArrasto(); } });
+function largarLinha(vale) {
+  if (!arrasto || arrasto.fim) return; const { ls, i, j, tops, hs } = arrasto, l = ls[i], ex = rasc.ex, k = vale ? j : i; arrasto.fim = true;
+  const acaba = () => { arrasto = null; if (tela.n !== 'editar' || rasc.ex !== ex || !l.isConnected) return; if (k !== i) ex.splice(k, 0, ...ex.splice(i, 1)); desenhar(); };
+  l.classList.add('pousa'); l.style.transform = `translateY(${k > i ? tops[k] + hs[k] - hs[i] - tops[i] : tops[k] - tops[i]}px)`; if (!vale) ls.forEach((x) => { if (x !== l) x.style.transform = ''; });
+  semAnim.matches ? acaba() : setTimeout(acaba, 210);
+}
+document.addEventListener('pointerup', () => largarLinha(true)); document.addEventListener('pointercancel', () => largarLinha(false));
+// Linha que sai da lista encolhendo
+async function encolher(l) {
+  if (semAnim.matches) return; l.parentElement.style.pointerEvents = 'none'; l.style.overflow = 'hidden'; l.style.minHeight = 0;
+  await l.animate([{ height: l.offsetHeight + 'px', opacity: 1, transform: 'none' }, { opacity: 0, offset: .5 }, { height: 0, opacity: 0, transform: 'translateX(-40px)' }], { duration: 300, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).finished;
 }
 
 // ---------- fotos ----------
@@ -281,8 +315,9 @@ const TELAS = {
       <div class="pe"><button class="botao amarelo" data-a="salvarTreino">Salvar treino</button><button class="botao texto perigo" data-a="descartar">Descartar treino</button></div>`;
   },
   treinos() {
-    return `${barra('Meus treinos')}<div class="tela" style="gap:14px">${D.treinos.map((t, i) => cartaoTreino(t, i, 'ir:ver')).join('') || '<p class="sub">Você ainda não montou nenhum treino.</p>'}
-      <button class="botao vazado" data-a="novoTreino">${svg(I.mais, 22, 2.6)}Novo treino</button><div class="cartao">${linha('treinoPronto', 'Adicionar treino pronto', 'Por código ou arquivo')}${D.treinos.some((t) => t.ex.length) ? linha('compartilhar', 'Compartilhar todos', 'Só os treinos, sem cargas nem histórico') : ''}</div></div>`;
+    const tem = D.treinos.some((t) => t.ex.length), menor = (a, ic, t) => `<button class="botao menor" data-a="${a}">${svg(ic, 20, 2.1)}${t}</button>`;
+    return `${barra('Meus treinos')}<div class="tela" style="gap:14px"><div class="bloco" style="gap:10px"><button class="botao vazado" data-a="novoTreino">${svg(I.mais, 22, 2.6)}Novo treino</button><div class="doisBotoes">${menor('treinoPronto', I.recebe, 'Treino pronto')}${tem ? menor('compartilhar', I.envia, 'Compartilhar') : ''}</div></div>
+      ${D.treinos.map((t, i) => cartaoTreino(t, i, 'ir:ver')).join('') || '<p class="sub">Você ainda não montou nenhum treino.</p>'}</div>`;
   },
   // Só para olhar: nada aqui muda o treino. O lápis abre a edição.
   ver(p) {
@@ -297,13 +332,14 @@ const TELAS = {
       <div class="bloco" style="gap:8px"><h2>Séries</h2><div class="cartao">${seriesDe(e).map((s, i) => `<div class="linha sr parado"><i class="c">${i + 1}</i><span>${e.lista ? TIPOS[s.tipo] : 'Série ' + (i + 1)}<small>${frase(textoDesc(s.descanso, true))}</small></span><b class="c">${repsTxt(s)}${s.reps ? ' reps' : ''}</b></div>`).join('')}</div></div>
       ${hist.length ? `<div class="bloco" style="gap:8px"><h2>Evolução da carga</h2>${grafico(e.id)}</div><div class="bloco" style="gap:8px"><h2>Últimos treinos</h2><div class="cartao">${hist.slice(0, 5).map((s) => { const x = s.ex.find((q) => q.exId === e.id); return linha('ir:sessao:' + s.id, curta(s.ini), textoSeries(x.series, x.equip) + (x.nota ? '. ' + x.nota : '')); }).join('')}</div></div>` : ''}<button class="botao texto perigo" data-a="excluirEx:${e.id}">Excluir exercício</button></div>`;
   },
+  // Mesmo visual da tela de ver, com tudo editável no lugar
   editar() {
     const r = rasc;
-    return topo('Voltar') + `<div class="tela" style="gap:16px"><label class="campo">Nome do treino<textarea class="grande" data-c="nomeTreino" rows="1" placeholder="Ex.: Costas e bíceps" autocomplete="off" enterkeyhint="done">${h(r.nome)}</textarea></label>
-      <label class="letra"><span>Letra do treino<small>Em branco, o app escolhe pela ordem da semana</small></span><input data-c="letraTreino" value="${h(r.letra || '')}" placeholder="${h(letraLivre())}" maxlength="2" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></label>
-      <div class="bloco" style="gap:8px"><b style="font-weight:600">Dias da semana</b>${opcoes(7, DIAS, (_, i) => r.dias.includes(i), 'dia')}</div>
-      ${r.ex.length ? `<div class="cartao">${r.ex.map((id, i) => { const e = D.exercicios[id]; return `<div class="ordem"><button data-a="editarEx:${id}">${h(e.nome)}<small style="display:block;font-weight:500;font-size:14px;color:var(--cinza)">${meta(e)}${e.lista ? '' : ', descanso ' + textoDesc(e.descanso)}</small></button><button data-a="mover:${i}:-1" aria-label="Subir ${h(e.nome)}"${i ? '' : ' disabled'}>${svg(I.cima)}</button><button data-a="mover:${i}:1" aria-label="Descer ${h(e.nome)}"${i < r.ex.length - 1 ? '' : ' disabled'}>${svg(I.baixo)}</button><button class="perigo" data-a="tirar:${i}" aria-label="Tirar ${h(e.nome)}">${svg(I.x)}</button></div>`; }).join('')}</div>` : '<p class="sub">Nenhum exercício ainda.</p>'}
-      <button class="botao texto" data-a="addEx">${svg(I.mais, 22, 2.6)}Adicionar exercício</button>${r.novo ? '' : '<button class="botao texto perigo" data-a="excluirTreino">Excluir treino</button>'}</div>
+    return topo('Voltar') + `<div class="tela" style="gap:16px"><div class="tituloLetra edita"><input class="r" data-c="letraTreino" aria-label="Letra do treino" value="${h(r.letra || '')}" placeholder="${h(letraLivre())}" maxlength="2" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><div><textarea data-c="nomeTreino" aria-label="Nome do treino" rows="1" placeholder="Nome do treino" autocomplete="off" enterkeyhint="done">${h(r.nome)}</textarea></div></div>
+      <span class="sub" style="margin-top:-6px">Toque na letra ou no nome para mudar. Sem letra, o app escolhe pela ordem da semana.</span>
+      <div class="bloco" style="gap:8px"><h2>Dias da semana</h2>${opcoes(7, DIAS, (_, i) => r.dias.includes(i), 'dia')}</div>
+      <div class="bloco" style="gap:8px"><h2>Exercícios</h2>${r.ex.length ? `<div class="cartao" id="ordem">${r.ex.map((id, i) => { const e = D.exercicios[id]; return `<div class="ordem"><button class="alca" data-i="${i}" aria-label="Mudar a posição de ${h(e.nome)}">${svg('M5 9h14M5 15h14', 22, 2.2)}</button><button class="abreEx" data-a="editarEx:${id}">${mini(e.foto) || `<span class="mini semfoto">${svg(I[e.equip], 26, 1.8)}</span>`}<span>${h(e.nome)}<small>${meta(e)}${e.lista ? '' : ', descanso ' + textoDesc(e.descanso)}</small></span></button><button class="tira" data-a="tirar:${i}" aria-label="Tirar ${h(e.nome)}">${svg(I.x, 20, 2.2)}</button></div>`; }).join('')}</div>${r.ex.length > 1 ? '<span class="sub">Segure nas duas linhas e arraste para mudar a ordem.</span>' : ''}` : '<p class="sub">Nenhum exercício ainda.</p>'}
+      <button class="botao vazado" data-a="addEx" style="margin-top:4px">${svg(I.mais, 22, 2.6)}Adicionar exercício</button></div>${r.novo ? '' : '<button class="botao texto perigo" data-a="excluirTreino">Excluir treino</button>'}</div>
       <div class="pe"><button class="botao acao" data-a="salvarEdicao">Salvar</button></div>`;
   },
   // Pelo menu: todos os exercícios cadastrados. Com t.pegar: escolher um ou mais para o treino que está sendo montado.
@@ -532,7 +568,7 @@ const ACOES = {
   editar(id) { rasc = structuredClone(treino(id)); ir('editar'); },
   dia(i) { i = +i; rasc.dias = rasc.dias.includes(i) ? rasc.dias.filter((d) => d !== i) : [...rasc.dias, i]; desenhar(); },
   mover(i, d) { i = +i; const j = i + +d, l = rasc.ex; if (j >= 0 && j < l.length) { [l[i], l[j]] = [l[j], l[i]]; desenhar(); } },
-  tirar(i) { rasc.ex.splice(+i, 1); desenhar(); },
+  async tirar(i) { const ex = rasc.ex, id = ex[+i], l = $('#ordem').children[+i]; await encolher(l); if (tela.n !== 'editar' || rasc.ex !== ex) return; ex.splice(ex.indexOf(id), 1); desenhar(); },
   addEx() {
     const n = Object.keys(D.exercicios).filter((id) => !rasc.ex.includes(id)).length; if (!n) return ACOES.cadastrarNoTreino();
     folha(`<h2>Adicionar exercício</h2><div class="cartao">${linha('escolherEx', 'Escolher já cadastrado', plural(n, 'exercício disponível', 'exercícios disponíveis'))}${linha('cadastrarNoTreino', 'Cadastrar um novo', 'Também fica salvo em Exercícios')}</div><button class="botao texto" data-a="fecha">Cancelar</button>`);
@@ -600,8 +636,7 @@ const ACOES = {
       const linha = tela.n === 'exercicios' && $(`[data-a="excluirEx:${id}"]`);
       delete D.exercicios[id]; D.treinos.forEach((t) => { t.ex = t.ex.filter((i) => i !== id); }); if (rasc) rasc.ex = rasc.ex.filter((i) => i !== id); gravar(false);
       if (linha) {
-        const l = linha.parentElement; l.style.pointerEvents = 'none';
-        if (!semAnim.matches) { l.style.overflow = 'hidden'; l.style.minHeight = 0; await l.animate([{ height: l.offsetHeight + 'px', opacity: 1, transform: 'none' }, { opacity: 0, offset: .5 }, { height: 0, opacity: 0, transform: 'translateX(-40px)' }], { duration: 300, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).finished; }
+        await encolher(linha.parentElement);
         if (tela.n === 'exercicios') desenhar();
       } else { pilha = pilha.filter((t) => t.n !== 'verEx' || t.id !== id); if (tela.n === 'exercicio' && tela.pegar === undefined && !pilha.length) raiz('exercicios'); else voltar(); }
       avisar('Exercício excluído');
@@ -628,7 +663,7 @@ function folhaNota(titulo, txt, exemplo, fn) {
 }
 // Manda o treino como mensagem. Quem recebe copia tudo e cola em Adicionar treino pronto.
 async function compartilhar(l) {
-  const um = l.length === 1, txt = `${um ? 'Treino ' + l[0].nome.replace(/[{}]/g, '') : 'Meus treinos'} para o app Anilha.\n\n1. Se ainda não tem o app, abra https://vitoriobraga.github.io/anilha/ no navegador e adicione à tela de início.\n2. Copie esta mensagem inteira.\n3. No Anilha, abra Treinos, Adicionar treino pronto, Colar código.\n\n${codigoTreinos(l)}`;
+  const um = l.length === 1, txt = `${um ? 'Treino ' + l[0].nome.replace(/[{}]/g, '') : 'Meus treinos'} para o app Anilha.\n\n1. Se ainda não tem o app, abra https://vitoriobraga.github.io/anilha/ no navegador e adicione à tela de início.\n2. Copie esta mensagem inteira.\n3. No Anilha, abra Treinos, Treino pronto, Colar código.\n\n${codigoTreinos(l)}`;
   try { if (navigator.share) return await navigator.share({ text: txt }); await navigator.clipboard.writeText(txt); avisar(um ? 'Treino copiado. Agora é só colar na conversa' : 'Treinos copiados. Agora é só colar na conversa'); }
   catch (e) { if (e.name !== 'AbortError') avisar('Não consegui compartilhar'); }
 }
@@ -683,7 +718,8 @@ document.addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-a]'); if (!b) return; const [a, ...p] = b.dataset.a.split(':'), antes = estado(b); ACOES[a](...p);
   if (antes !== null) { const n = [...document.querySelectorAll('#folha [data-a],#app [data-a]')].find((x) => x.dataset.a === b.dataset.a); if (n && estado(n) !== antes) n.classList.add('mudou'); }
 });
-document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { if (!$('#folha').hidden) fechar(); else if (gModo) ACOES.minimizar(); } if (ev.key === 'Enter' && ev.target.matches('input,textarea')) { ev.preventDefault(); ev.target.blur(); } });
+document.addEventListener('keydown', (ev) => { if (ev.target.matches && ev.target.matches('.alca') && /^Arrow(Up|Down)$/.test(ev.key)) { const i = +ev.target.dataset.i, d = ev.key === 'ArrowUp' ? -1 : 1; ev.preventDefault(); ACOES.mover(i, d); const n = document.querySelectorAll('.alca')[Math.max(0, Math.min(rasc.ex.length - 1, i + d))]; if (n) n.focus(); }
+  if (ev.key === 'Escape') { if (!$('#folha').hidden) fechar(); else if (gModo) ACOES.minimizar(); } if (ev.key === 'Enter' && ev.target.matches('input,textarea')) { ev.preventDefault(); ev.target.blur(); } });
 document.addEventListener('focusin', (ev) => { if (ev.target.matches('.passo input,.faixa input,.tempo input')) ev.target.select(); });
 document.addEventListener('input', (ev) => {
   const c = ev.target.dataset.c, v = ev.target.value; if (!c) return;
