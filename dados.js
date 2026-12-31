@@ -1,5 +1,5 @@
 // Dados do Anilha: tudo fica só no aparelho (localStorage).
-const VERSAO = '1.13.1';
+const VERSAO = '1.14.0';
 const CHAVE = 'anilha';
 const VAZIO = () => ({ v: 1, ajustes: { tema: 'escuro', som: true, tela: true, backup: null }, perfil: { nome: '', nasc: '', peso: null, altura: null, foto: '' }, exercicios: {}, pesos: [], treinos: [], sessoes: [], atual: null });
 const MUSCULOS = ['Peito', 'Costas', 'Ombros', 'Bíceps', 'Tríceps', 'Pernas', 'Glúteos', 'Abdome'];
@@ -39,6 +39,14 @@ const repsTxt = (s) => (s.reps ? s.reps + (s.repsMax ? '-' + s.repsMax : '') : M
 const seriesDe = (e) => e.lista || Array.from({ length: e.series }, () => ({ tipo: 'normal', reps: e.reps, repsMax: e.repsMax, descanso: e.descanso }));
 const metaCurta = (e) => (e.lista || !e.reps ? e.series + (e.series === 1 ? ' série' : ' séries') : e.series + ' × ' + repsTxt(e));
 const meta = (e) => metaCurta(e) + (seriesDe(e).every((s) => repsTxt(s) === 'livre') ? ', reps livres' : e.lista ? ': ' + e.lista.map(repsTxt).join(', ') : '');
+// As séries, repetições e descanso são de cada TREINO: treino.plano = { idDoExercício: plano }. O exercício só tem nome, músculo, equipamento, imagem e observação.
+// O exercício ainda leva por dentro o último plano usado, só para sugerir quando ele entra em outro treino.
+const soPlano = (o) => ({ series: o.series, reps: o.reps, repsMax: o.repsMax, descanso: o.descanso, ...(o.lista ? { lista: o.lista.map((s) => ({ ...s })) } : {}) });
+const comPlano = (e, p) => { const { lista, ...b } = e; return { ...b, ...p }; };
+const planoEm = (t, id) => (t && t.plano && t.plano[id]) || soPlano(D.exercicios[id]);
+// Exercício com as séries de um treino, e com as do treino de agora
+const exT = (t, id) => comPlano(D.exercicios[id], planoEm(t, id));
+const exA = (x) => exT(D.atual, x.exId);
 // Idade a partir do nascimento (AAAA-MM-DD); null se a data não serve. A idade se atualiza sozinha.
 function idade(s) {
   const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ''); if (!m) return null;
@@ -71,7 +79,11 @@ function arrumar(x) {
     const o = d.exercicios[id], l = cada(e.lista); if (l.length) { o.lista = l; o.series = l.length; }
     o.foto = e.foto === undefined ? acharFoto(o.nome, o.musculo, o.equip) : /^m:\w+$/.test(e.foto) || CATALOGO.some((c) => c.foto === e.foto) ? e.foto : '';
   }
-  d.treinos = porDia(x.treinos.filter((k) => k && /^\w+$/.test(k.id)).map((k) => ({ id: k.id, nome: t(k.nome) || 'Treino', dias: (k.dias || []).filter((q) => q >= 0 && q <= 6), ex: (k.ex || []).filter((q) => d.exercicios[q]), ...(limpaLetra(t(k.letra)) ? { letra: limpaLetra(t(k.letra)) } : {}) })));
+  d.treinos = porDia(x.treinos.filter((k) => k && /^\w+$/.test(k.id)).map((k) => ({ id: k.id, nome: t(k.nome) || 'Treino', dias: (k.dias || []).filter((q) => q >= 0 && q <= 6), ex: [...new Set(k.ex || [])].filter((q) => d.exercicios[q]), ...(limpaLetra(t(k.letra)) ? { letra: limpaLetra(t(k.letra)) } : {}) })));
+  // Até a 1.13.1 as séries ficavam no exercício: cada treino começa com as que ele já tinha
+  const umPlano = (p, id) => { if (!p || typeof p !== 'object') return soPlano(d.exercicios[id]); const l = cada(p.lista); return { series: l.length || n(p.series, 3, 1), ...faixa(p.reps, p.repsMax), descanso: desc(p.descanso), ...(l.length ? { lista: l } : {}) }; };
+  const planos = (de, ids) => Object.fromEntries(ids.map((id) => [id, umPlano((de || {})[id], id)]));
+  d.treinos.forEach((q) => { q.plano = planos((x.treinos.find((k) => k && k.id === q.id) || {}).plano, q.ex); });
   const notaDe = (e) => (t(e.nota).trim() ? { nota: t(e.nota).trim() } : {}); // observação do dia naquele exercício
   const series = (l) => (l || []).filter(Boolean).map((s) => ({ kg: n(s.kg, 0), reps: n(s.reps, 0), t: n(s.t, 0), ...(s.tipo !== 'normal' && Object.hasOwn(TIPOS, s.tipo) ? { tipo: s.tipo } : {}) }));
   d.sessoes = x.sessoes.filter((s) => s && /^\w+$/.test(s.id) && +s.ini).map((s) => ({ id: s.id, treinoId: t(s.treinoId), letra: t(s.letra).slice(0, 2), nome: t(s.nome), ini: +s.ini, fim: n(s.fim, +s.ini), sens: t(s.sens), nota: t(s.nota),
@@ -80,7 +92,7 @@ function arrumar(x) {
   const u = x.atual;
   if (u && +u.ini && Array.isArray(u.ex)) {
     const ex = u.ex.filter((e) => e && d.exercicios[e.exId]).map((e) => ({ exId: e.exId, kg: n(e.kg, 0), reps: n(e.reps, 0), feitas: series(e.feitas), ...notaDe(e) }));
-    if (ex.length) d.atual = { treinoId: t(u.treinoId), letra: t(u.letra).slice(0, 2), nome: t(u.nome), ini: +u.ini, i: Math.min(n(u.i, 0), ex.length - 1), ex, descFim: n(u.descFim, 0), descTot: n(u.descTot, 0), descEsc: n(u.descEsc, 0), descUlt: n(u.descUlt, 0), ...(u.descMini === true ? { descMini: true } : {}), sens: t(u.sens), nota: t(u.nota) };
+    if (ex.length) d.atual = { treinoId: t(u.treinoId), plano: planos(u.plano || (d.treinos.find((q) => q.id === t(u.treinoId)) || {}).plano, ex.map((e) => e.exId)), letra: t(u.letra).slice(0, 2), nome: t(u.nome), ini: +u.ini, i: Math.min(n(u.i, 0), ex.length - 1), ex, descFim: n(u.descFim, 0), descTot: n(u.descTot, 0), descEsc: n(u.descEsc, 0), descUlt: n(u.descUlt, 0), ...(u.descMini === true ? { descMini: true } : {}), sens: t(u.sens), nota: t(u.nota) };
   }
   return d;
 }
@@ -107,9 +119,18 @@ const curta = (t) => { const d = new Date(t); return d.getDate() + ' ' + MESES[d
 const longa = (t) => { const s = new Date(t).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).replace('-feira', ''); return s[0].toUpperCase() + s.slice(1); };
 const maior = (l) => l.reduce((m, s) => Math.max(m, s.kg), 0);
 // Última sessão em que o exercício foi feito: { s: sessão, e: exercício dentro dela }
-function ultimaVez(exId) {
-  for (let i = D.sessoes.length - 1; i >= 0; i--) { const e = D.sessoes[i].ex.find((x) => x.exId === exId && x.series.length); if (e) return { s: D.sessoes[i], e }; }
+function ultimaVez(exId, treinoId) {
+  for (let i = D.sessoes.length - 1; i >= 0; i--) { if (treinoId && D.sessoes[i].treinoId !== treinoId) continue; const e = D.sessoes[i].ex.find((x) => x.exId === exId && x.series.length); if (e) return { s: D.sessoes[i], e }; }
   return null;
+}
+// Põe cada série de outro dia ao lado da série de hoje que combina com ela, mesmo com quantidades diferentes:
+// as leves (aquecimento, feeder) ao lado das leves e as de trabalho ao lado das de trabalho, na ordem em que foram feitas.
+// Devolve { par: [série ou undefined para cada uma de hoje], sobra: [as que não têm lugar hoje] }
+function casar(pl, tot, l) {
+  if (!l) return { par: [], sobra: [] };
+  if (pl.some(leve) && !l.some(leve) && l.length === pl.length) return { par: l.slice(), sobra: [] }; // dia registrado sem os tipos: vale a posição
+  const a = l.filter(leve), b = l.filter((s) => !leve(s)), par = Array.from({ length: tot }, (_, k) => (pl[k] && leve(pl[k]) ? a : b).shift());
+  return { par, sobra: l.filter((s) => a.includes(s) || b.includes(s)) };
 }
 const ultima = (exId) => { const u = ultimaVez(exId); return u ? u.e.series : null; };
 // Posição da série que bateu o recorde de carga, ou -1. Só vale se o exercício já tinha carga registrada antes.
@@ -133,20 +154,31 @@ function lerTreinos(txt) {
     const r = arrumar({ v: 1, treinos, exercicios: ex, sessoes: [] }); if (r) r.treinos = r.treinos.filter((t) => t.ex.length); return r && r.treinos.length ? r : null;
   } catch (e) { return null; }
 }
-// Só acrescenta. Exercício igual (nome e séries) ao que já existe é aproveitado, para não duplicar. Devolve quantos treinos entraram.
+// Só acrescenta. Exercício que já existe (mesmo nome, músculo e equipamento) é aproveitado com o histórico; as séries vão para o treino novo. Devolve quantos treinos entraram.
 function juntarTreinos(r) {
-  const chave = (e) => JSON.stringify([palavras(e.nome).join(' '), e.musculo, e.equip, e.series, e.reps, e.repsMax, e.descanso, e.obs, e.lista || 0]); let n = 0;
+  const chave = (e) => JSON.stringify([palavras(e.nome).join(' '), e.musculo, e.equip]); let n = 0;
   for (const t of r.treinos) {
-    const ids = [];
-    for (const k of t.ex) { const e = r.exercicios[k], ja = Object.values(D.exercicios).find((q) => !ids.includes(q.id) && chave(q) === chave(e)), id = ja ? ja.id : novoId(); if (!ja) D.exercicios[id] = { ...e, id }; ids.push(id); }
-    if (D.treinos.some((q) => q.nome === t.nome && q.ex.join() === ids.join())) continue;
-    D.treinos.push({ ...t, id: novoId(), ex: ids }); n++;
+    const ids = [], pl = {};
+    for (const k of t.ex) { const e = r.exercicios[k], ja = Object.values(D.exercicios).find((q) => !ids.includes(q.id) && chave(q) === chave(e)), id = ja ? ja.id : novoId(); if (!ja) D.exercicios[id] = { ...e, id }; ids.push(id); pl[id] = soPlano(t.plano[k]); }
+    if (D.treinos.some((q) => q.nome === t.nome && q.ex.join() === ids.join() && ids.every((id) => JSON.stringify(seriesDe(planoEm(q, id))) === JSON.stringify(seriesDe(pl[id]))))) continue;
+    D.treinos.push({ ...t, id: novoId(), ex: ids, plano: pl }); n++;
   }
   D.treinos = porDia(D.treinos); return n;
+}
+// Dois cadastros do mesmo exercício viram um: o histórico e os treinos de "de" passam para "para"
+function juntarExercicios(de, para) {
+  const e = D.exercicios[para];
+  for (const s of D.sessoes) {
+    const a = s.ex.find((x) => x.exId === de); if (!a) continue; const b = s.ex.find((x) => x.exId === para);
+    if (b) { b.series = [...b.series, ...a.series].sort((x, y) => x.t - y.t); const nota = [b.nota, a.nota].filter(Boolean).join('. '); if (nota) b.nota = nota; s.ex = s.ex.filter((x) => x !== a); }
+    else Object.assign(a, { exId: para, nome: e.nome, musculo: e.musculo, equip: e.equip });
+  }
+  for (const t of D.treinos) { if (!t.ex.includes(de)) continue; const p = planoEm(t, de); if (t.ex.includes(para)) t.ex = t.ex.filter((i) => i !== de); else { t.ex = t.ex.map((i) => (i === de ? para : i)); t.plano[para] = p; } delete t.plano[de]; }
+  delete D.exercicios[de];
 }
 // O contrário de lerTreinos: só o treino, sem carga, histórico, observação nem foto da pessoa
 function codigoTreinos(l) {
   return JSON.stringify({ app: 'Anilha', adicionar: l.filter((t) => t.ex.length).map((t) => ({ nome: t.nome, ...(t.letra ? { letra: t.letra } : {}), dias: t.dias, ex: t.ex.map((id) => {
-    const e = D.exercicios[id]; return { nome: e.nome, musculo: e.musculo, equip: e.equip, ...(e.lista ? { lista: e.lista } : { series: e.series, ...(e.reps ? { reps: e.reps } : {}), ...(e.repsMax ? { repsMax: e.repsMax } : {}) }), descanso: e.descanso, ...((e.foto || '')[0] === 'g' ? { foto: e.foto } : {}) };
+    const e = exT(t, id); return { nome: e.nome, musculo: e.musculo, equip: e.equip, ...(e.lista ? { lista: e.lista } : { series: e.series, ...(e.reps ? { reps: e.reps } : {}), ...(e.repsMax ? { repsMax: e.repsMax } : {}) }), descanso: e.descanso, ...((e.foto || '')[0] === 'g' ? { foto: e.foto } : {}) };
   }) })) });
 }

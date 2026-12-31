@@ -85,7 +85,7 @@ const nomesDias = (l) => { const N = ['Segunda', 'Terça', 'Quarta', 'Quinta', '
 const treino = (id) => D.treinos.find((t) => t.id === id);
 // A carga só existe depois que a pessoa faz o exercício: vem do último treino
 function cargaDe(e) { const u = ultima(e.id); return u ? maior(u) : 0; }
-const plano = (e, m = meta) => m(e) + (cargaDe(e) ? `, ${num(cargaDe(e))} kg` : '');
+const metaDesc = (e) => meta(e) + (e.lista ? '' : ', descanso ' + textoDesc(e.descanso));
 // Descanso livre: depois da série, os tempos ficam à mão; o relógio mostra quanto já passou para quem prefere só olhar
 const TEMPOS = [30, 60, 90, 120, 150, 180];
 const descansoHtml = () => D.atual && !D.atual.descFim && D.atual.descEsc ? `<div class="descanso escolhe" id="escolhe"><div><button class="abre" data-a="ampliar" aria-label="Ver o descanso em tamanho grande"><em>Descanso</em><b>${mmss(Math.max(0, Math.floor((Date.now() - D.atual.descEsc) / 1000)))}</b>${svg(I.cresce, 18, 2.2)}</button><span><button data-a="outroTempo" aria-label="Outro tempo">Outro<em> tempo</em></button><button data-a="pular">Pular</button></span></div><div class="tempos">${TEMPOS.map((s) => `<button data-a="descansar:${s}" aria-label="Descansar ${mmss(s)}"${s === D.atual.descUlt ? ' class="ult"' : ''}>${mmss(s)}</button>`).join('')}</div></div>` : D.atual && D.atual.descFim ? '<div class="descanso" id="desc"><button class="abre" data-a="ampliar" aria-label="Ver o descanso em tamanho grande"><em>Descanso</em><b></b>' + svg(I.cresce, 18, 2.2) + '</button><span><button data-a="mais30">+30 s</button><button data-a="pular">Pular</button></span><i style="width:' + Math.max(0, Math.min(100, (D.atual.descFim - Date.now()) / 10 / D.atual.descTot)) + '%"></i></div>' : '';
@@ -97,10 +97,16 @@ function ateBarra(disco) {
   const b = $('#app .descanso .abre b'); if (!b || !disco) return null; const r = b.getBoundingClientRect(), d = disco.getBoundingClientRect();
   return `translate(${r.left + r.width / 2 - d.left - d.width / 2}px,${r.top + r.height / 2 - d.top - d.height / 2}px) scale(${Math.max(.12, r.width / d.width)})`;
 }
+// Com o que comparar o exercício de agora: o último dia em que ele foi feito, em qualquer treino, ou a última vez neste treino, se a pessoa escolher
+let refAqui = false;
+function referencia(x) {
+  const A = D.atual, e = exA(x), ult = ultimaVez(e.id), aqui = ult && ult.s.treinoId !== A.treinoId ? ultimaVez(e.id, A.treinoId) : null, uv = refAqui && aqui ? aqui : ult;
+  return { ult, aqui, uv, outro: !!uv && uv.s.treinoId !== A.treinoId, ...casar(seriesDe(e), Math.max(e.series, x.feitas.length + (tela.extra ? 1 : 0)), uv && uv.e.series) };
+}
 function proximaSerie() {
   const A = D.atual, x = A.ex[A.i], f = x.feitas.length;
   if (pronto(x)) { const o = [...A.ex.slice(A.i + 1), ...A.ex.slice(0, A.i)].find((q) => !pronto(q)); return o ? ['Próximo exercício', D.exercicios[o.exId].nome] : ['', '']; }
-  const e = D.exercicios[x.exId], q = seriesDe(e)[f], u = ultima(e.id), v = u && u[f] ? 'Último treino: ' + valor(u[f], e) : q && q.reps ? 'Meta: ' + repsTxt(q) + ' reps' : '';
+  const e = exA(x), q = seriesDe(e)[f], u = referencia(x).par[f], v = u ? 'Última vez: ' + valor(u, e) : q && q.reps ? 'Meta: ' + repsTxt(q) + ' reps' : '';
   return [`Próxima: série ${f + 1}${e.lista && q ? ', ' + TIPOS[q.tipo].toLowerCase() : ''}`, v];
 }
 function grande() {
@@ -200,7 +206,7 @@ function listaEx() {
   return MUSCULOS.map((m) => {
     const g = l.filter((e) => e.musculo === m); if (!g.length) return '';
     return `<div class="bloco" style="gap:8px"><h2>${m}</h2><div class="cartao">${g.map((e) => {
-      const corpo = `${mini(e.foto) || `<span class="mini semfoto">${svg(I[e.equip], 28, 1.8)}</span>`}<span>${h(e.nome)}<small>${plano(e)}</small>${seloTreinos(e.id)}</span>`, on = sel.includes(e.id);
+      const corpo = `${mini(e.foto) || `<span class="mini semfoto">${svg(I[e.equip], 28, 1.8)}</span>`}<span>${h(e.nome)}<small>${e.equip}${cargaDe(e) ? `, último ${num(cargaDe(e))} kg` : ''}</small>${seloTreinos(e.id)}</span>`, on = sel.includes(e.id);
       return tela.pegar ? `<button class="linha fotoex pega" data-a="pegar:${e.id}" aria-pressed="${on}">${corpo}<i class="marca2">${on ? svg(I.ok, 17, 3.2) : ''}</i></button>`
         : `<div class="linha comlixo"><button class="fotoex" data-a="ir:verEx:${e.id}">${corpo}</button><button class="icone lixo" data-a="excluirEx:${e.id}" aria-label="Excluir ${h(e.nome)}">${svg(I.lixo, 21, 1.9)}</button></div>`;
     }).join('')}</div></div>`;
@@ -239,7 +245,7 @@ const TELAS = {
       titulo = A.nome;
       miolo = `<div class="forte bloco"><div class="cabeca"><div><h2 class="c" style="font-size:30px;line-height:1">Treino ${h(A.letra)} em andamento</h2><span class="sub">${plural(f, 'série feita', 'séries feitas')}, começou ${horaDe(A.ini)}</span></div>${desenho}</div><button class="botao amarelo" data-a="continuar">Continuar treino</button></div>`;
     } else if (hj) {
-      const ex = hj.ex.map((i) => D.exercicios[i]), dur = duracao(hj, ex);
+      const ex = hj.ex.map((i) => exT(hj, i)), dur = duracao(hj, ex);
       titulo = hj.nome;
       miolo = `<div class="forte bloco"><div class="cabeca"><div><h2 class="c" style="font-size:30px;line-height:1">Treino ${h(letras()[hj.id])}</h2><span class="sub">${plural(ex.length, 'exercício', 'exercícios')}, cerca de ${dur} min</span></div>${desenho}</div><div class="exHoje">${ex.map((e) => `<div><span>${h(e.nome)}</span><b>${metaCurta(e)}${cargaDe(e) ? `<small>${num(cargaDe(e))} kg</small>` : ''}</b></div>`).join('')}</div><button class="botao amarelo" data-a="comecar:${hj.id}">Começar treino</button></div>`;
     } else if (!D.treinos.some((t) => t.ex.length)) {
@@ -264,13 +270,13 @@ const TELAS = {
     return topo('Hoje') + `<div class="tela"><h1>Qual treino?</h1>${D.treinos.map((t, i) => t.ex.length ? cartaoTreino(t, i, 'comecar') : '').join('')}</div>`;
   },
   treino() {
-    const A = D.atual, tot = A.ex.reduce((x, e) => x + D.exercicios[e.exId].series, 0), f = A.ex.reduce((x, e) => x + e.feitas.length, 0), tudo = A.ex.every(pronto);
+    const A = D.atual, tot = A.ex.reduce((x, e) => x + exA(e).series, 0), f = A.ex.reduce((x, e) => x + e.feitas.length, 0), tudo = A.ex.every(pronto);
     return topo('Hoje', '<span class="relogio" id="relogio" aria-label="Tempo de treino"></span>') + `<div class="tela" style="gap:14px"><div class="bloco" style="gap:4px"><h1>${h(A.nome)}</h1><span class="sub">${f} de ${Math.max(tot, f)} séries feitas. ${tudo ? 'Tudo pronto.' : 'Escolha o exercício.'}</span></div>
-      <div class="bloco" style="gap:8px">${A.ex.map((x, i) => { const e = D.exercicios[x.exId], ok = pronto(x), n = x.feitas.length, m = mini(e.foto); return `<button class="item${m ? ' comfoto' : ''}" data-a="exercicio:${i}"><span class="conta ${ok ? 'ok' : n ? 'meio' : ''}">${ok ? svg(I.ok, 24, 3) : n + '/' + e.series}</span><span><strong>${h(e.nome)}</strong><span class="sub">${ok ? 'Feito: ' + h(textoSeries(x.feitas, e.equip)) : meta(e) + (x.kg ? `, ${num(x.kg)} kg` : '')}</span></span>${m || svg(I.seta)}</button>`; }).join('')}</div></div>
+      <div class="bloco" style="gap:8px">${A.ex.map((x, i) => { const e = exA(x), ok = pronto(x), n = x.feitas.length, m = mini(e.foto); return `<button class="item${m ? ' comfoto' : ''}" data-a="exercicio:${i}"><span class="conta ${ok ? 'ok' : n ? 'meio' : ''}">${ok ? svg(I.ok, 24, 3) : n + '/' + e.series}</span><span><strong>${h(e.nome)}</strong><span class="sub">${ok ? 'Feito: ' + h(textoSeries(x.feitas, e.equip)) : meta(e) + (x.kg ? `, ${num(x.kg)} kg` : '')}</span></span>${m || svg(I.seta)}</button>`; }).join('')}</div></div>
       <div class="pe">${descansoHtml()}<button class="botao ${tudo ? 'amarelo' : 'vazado'}" data-a="terminar">Terminar treino</button></div>`;
   },
   exec() {
-    const A = D.atual, x = A.ex[A.i], e = D.exercicios[x.exId], f = x.feitas.length, ok = pronto(x), uv = ultimaVez(e.id), u = uv && uv.e.series, rk = recorde(x.feitas, e.id, A.ini), tot = Math.max(e.series, f + (tela.extra && ok ? 1 : 0)), faz = !ok || tela.extra, pl = seriesDe(e), ag = pl[f], mi = mini(e.foto, true);
+    const A = D.atual, x = A.ex[A.i], e = exA(x), f = x.feitas.length, ok = pronto(x), R = referencia(x), uv = R.uv, u = uv && R.par, rk = recorde(x.feitas, e.id, A.ini), tot = Math.max(e.series, f + (tela.extra && ok ? 1 : 0)), faz = !ok || tela.extra, pl = seriesDe(e), ag = pl[f], mi = mini(e.foto, true);
     let vis, aj, dica;
     if (e.equip === 'Barra') {
       // Só o total de cada lado, sem separar em anilhas; o desenho é uma peça só, que cresce com a carga
@@ -284,17 +290,20 @@ const TELAS = {
       dica = 'Pino da máquina'; aj = x.kg ? 'No ' + num(x.kg) + ' kg' : 'Coloque a carga'; const n = Math.min(10, Math.ceil(x.kg / 10));
       vis = `<div class="pilha">${Array.from({ length: 10 }, (_, k) => `<i class="${k < n ? 'on' : ''}"></i>`).join('')}</div>`;
     } else { dica = 'Peso do corpo'; aj = x.kg ? 'Mais ' + num(x.kg) + ' kg' : 'Sem carga'; vis = svg(I.Corpo, 92, 1.6, '#FFC61A'); }
-    // Série por série: o que fez no último treino ao lado do de hoje, com seta quando a carga muda
+    // Série por série: o que fez na última vez, mesmo que tenha sido em outro treino com outra quantidade de séries, ao lado do de hoje, com seta quando a carga muda
     const sobe = (s, k) => (u && u[k] && s.kg !== u[k].kg ? `<i class="${s.kg > u[k].kg ? 'mais' : 'menos'}" aria-label="${s.kg > u[k].kg ? 'mais carga' : 'menos carga'} que no último treino">${svg(s.kg > u[k].kg ? 'M12 19V5M6 11l6-6 6 6' : 'M12 5v14M6 13l6 6 6-6', 15, 3)}</i>` : '');
-    const antes = (k) => (u ? `<span class="antes">${u[k] ? valorCurto(u[k], uv.e) : '–'}</span>` : ''), mostra = u ? valorCurto : valor;
+    const antes = (k) => (u ? `<span class="antes">${u[k] ? valorCurto(u[k], uv.e) + (tipoDif(u[k], pl[k]) ? `<small>${TIPOS[u[k].tipo || 'normal']}</small>` : '') : '–'}</span>` : ''), mostra = u ? valorCurto : valor;
+    const tipoDif = (s, q) => (s.tipo || 'normal') !== (q ? q.tipo : 'normal') && uv.e.series.some((z) => z.tipo);
     let l = u ? `<div class="serie titulos"><span></span><span>Último, <span>${curta(uv.s.ini)}</span></span><span>Hoje</span><span></span></div>` : '';
     for (let k = 0; k < tot; k++) {
       const s = x.feitas[k], q = pl[k], nome = `<span>Série ${k + 1}${e.lista ? `<small>${q ? TIPOS[q.tipo] : 'Extra'}</small>` : ''}</span>`;
       l += s ? `<button class="serie" data-a="editarSerie:${k}" aria-label="Série ${k + 1} feita, tocar para corrigir">${nome}${antes(k)}<b>${mostra(s, e)}${sobe(s, k)}${k === rk ? SELO : ''}</b><span class="tique">${svg(I.ok, 16, 3.2, '#fff')}</span></button>`
         : `<div class="serie ${k === f && faz ? 'agora' : 'depois'}">${nome}${antes(k)}<b${k === f ? ' id="agora"' : ''}>${k === f && faz ? agoraTxt(x) : repsTxt(q) + (q.reps ? ' reps' : '')}</b></div>`;
     }
-    if (u && u.length > tot) l += `<p class="sub maisAntes">No último treino você fez ${u.length} séries.</p>`;
-    if (uv && uv.e.nota) l = `<p class="obsAntes">${svg(I.nota, 17, 2)}<span><small>Observação do último treino</small>${h(uv.e.nota)}</span></p>` + l;
+    if (R.sobra.length) l += `<p class="sub maisAntes">Nesse dia teve mais ${plural(R.sobra.length, 'série', 'séries')}: ${R.sobra.map((s) => (s.tipo ? TIPOS[s.tipo].toLowerCase() + ' ' : '') + valorCurto(s, uv.e)).join(', ')}</p>`;
+    if (uv && uv.e.nota) l = `<p class="obsAntes">${svg(I.nota, 17, 2)}<span><small>Observação da última vez</small>${h(uv.e.nota)}</span></p>` + l;
+    // Só quando a última vez foi em outro treino: diz qual, e deixa trocar para a última vez neste
+    if (R.outro || R.aqui) l = `<div class="deOnde">${R.aqui ? opcoes(2, [`Última vez<small>${curta(R.ult.s.ini)}</small>`, `Neste treino<small>${curta(R.aqui.s.ini)}</small>`], (_, i) => !!i === refAqui, 'verRef') : ''}<span>${R.outro ? `Última vez foi no treino <b>${h(uv.s.nome)}</b>, com ${plural(uv.e.series.length, 'série', 'séries')}` : `A última vez que você fez no treino <b>${h(uv.s.nome)}</b>`}</span></div>` + l;
     const campo = (k, v, un, n) => `<div class="passo"><button data-r="${k}:-1" aria-label="Diminuir ${n}">${svg(I.menos, 24, 2.6)}</button><label><input data-c="${k}" inputmode="${k === 'kg' ? 'decimal' : 'numeric'}" autocomplete="off" aria-label="${n}" placeholder="0" value="${v}">${un}</label><button data-r="${k}:1" aria-label="Aumentar ${n}">${svg(I.mais, 24, 2.6)}</button></div>`;
     const todos = A.ex.every(pronto);
     return topo('Exercícios', '<span class="relogio" id="relogio" aria-label="Tempo de treino"></span>') + `<div class="tela" style="gap:14px"><div class="barras" aria-hidden="true">${A.ex.map((y, k) => `<i class="${pronto(y) ? 'ok' : k === A.i ? 'eu' : ''}"></i>`).join('')}</div>
@@ -321,16 +330,18 @@ const TELAS = {
   },
   // Só para olhar: nada aqui muda o treino. O lápis abre a edição.
   ver(p) {
-    const t = treino(p.id), ex = t.ex.map((i) => D.exercicios[i]);
+    const t = treino(p.id), ex = t.ex.map((i) => exT(t, i));
     return topo('Meus treinos', lapis('editar:' + t.id)) + `<div class="tela" style="gap:16px"><div class="tituloLetra"><span class="r">${h(letras()[t.id])}</span><div><h1>${h(t.nome)}</h1><span class="sub">${nomesDias(t.dias)}${ex.length ? `, cerca de ${duracao(t, ex)} min` : ''}</span></div></div>
-      ${ex.length ? `<div class="cartao">${ex.map((e) => `<button class="linha fotoex" data-a="ir:verEx:${e.id}">${mini(e.foto) || `<span class="mini semfoto">${svg(I[e.equip], 28, 1.8)}</span>`}<span>${h(e.nome)}<small>${meta(e)}${e.lista ? '' : ', descanso ' + textoDesc(e.descanso)}</small></span>${svg(I.seta)}</button>`).join('')}</div><button class="botao texto" data-a="compartilhar:${t.id}">${svg(I.envia, 20, 2.2)}Compartilhar treino</button>` : '<p class="sub">Nenhum exercício ainda. Toque no lápis para adicionar.</p>'}</div>`;
+      ${ex.length ? `<div class="cartao">${ex.map((e) => `<button class="linha fotoex" data-a="verNoTreino:${t.id}:${e.id}">${mini(e.foto) || `<span class="mini semfoto">${svg(I[e.equip], 28, 1.8)}</span>`}<span>${h(e.nome)}<small>${metaDesc(e)}</small></span>${svg(I.seta)}</button>`).join('')}</div><button class="botao texto" data-a="compartilhar:${t.id}">${svg(I.envia, 20, 2.2)}Compartilhar treino</button>` : '<p class="sub">Nenhum exercício ainda. Toque no lápis para adicionar.</p>'}</div>`;
   },
   verEx(p) {
     const e = D.exercicios[p.id], m = mini(e.foto, true), hist = D.sessoes.filter((s) => s.ex.some((x) => x.exId === e.id && x.series.length)).reverse();
-    return topo('Voltar', lapis('editarEx:' + e.id)) + `<div class="tela" style="gap:16px"><div class="bloco" style="gap:4px"><h1 style="font-size:${e.nome.length > 60 ? 24 : e.nome.length > 32 ? 30 : 38}px">${h(e.nome)}</h1><span class="sub">${e.musculo}, ${e.equip.toLowerCase()}</span><span class="sub">${treinosDe(e.id).length ? `Em ${plural(treinosDe(e.id).length, 'treino', 'treinos')}: ${h(treinosDe(e.id).map((t) => t.nome).join(', '))}` : 'Em nenhum treino'}</span></div>
+    const t = p.t && treino(p.t), et = t && t.ex.includes(e.id) ? exT(t, e.id) : null, outros = treinosDe(e.id).filter((q) => !et || q !== t), nt = treinosDe(e.id).length;
+    return topo('Voltar', lapis('editarEx:' + e.id)) + `<div class="tela" style="gap:16px"><div class="bloco" style="gap:4px"><h1 style="font-size:${e.nome.length > 60 ? 24 : e.nome.length > 32 ? 30 : 38}px">${h(e.nome)}</h1><span class="sub">${e.musculo}, ${e.equip.toLowerCase()}</span><span class="sub">${nt ? `Em ${plural(nt, 'treino', 'treinos')}` : 'Em nenhum treino'}</span></div>
       ${m ? `<div class="grande">${m}</div>` : ''}${e.obs ? `<div class="cartao" style="padding:14px 16px">${h(e.obs)}</div>` : ''}
-      <div class="bloco" style="gap:8px"><h2>Séries</h2><div class="cartao">${seriesDe(e).map((s, i) => `<div class="linha sr parado"><i class="c">${i + 1}</i><span>${e.lista ? TIPOS[s.tipo] : 'Série ' + (i + 1)}<small>${frase(textoDesc(s.descanso, true))}</small></span><b class="c">${repsTxt(s)}${s.reps ? ' reps' : ''}</b></div>`).join('')}</div></div>
-      ${hist.length ? `<div class="bloco" style="gap:8px"><h2>Evolução da carga</h2>${grafico(e.id)}</div><div class="bloco" style="gap:8px"><h2>Últimos treinos</h2><div class="cartao">${hist.slice(0, 5).map((s) => { const x = s.ex.find((q) => q.exId === e.id); return linha('ir:sessao:' + s.id, curta(s.ini), textoSeries(x.series, x.equip) + (x.nota ? '. ' + x.nota : '')); }).join('')}</div></div>` : ''}<button class="botao texto perigo" data-a="excluirEx:${e.id}">Excluir exercício</button></div>`;
+      ${!et ? '' : `<div class="bloco" style="gap:8px"><div class="comAcao"><h2>Séries neste treino</h2><button data-a="mudarSeries:${t.id}:${e.id}">Mudar</button></div><div class="cartao">${seriesDe(et).map((s, i) => `<div class="linha sr parado"><i class="c">${i + 1}</i><span>${et.lista ? TIPOS[s.tipo] : 'Série ' + (i + 1)}<small>${frase(textoDesc(s.descanso, true))}</small></span><b class="c">${repsTxt(s)}${s.reps ? ' reps' : ''}</b></div>`).join('')}</div></div>`}
+      ${outros.length ? `<div class="bloco" style="gap:8px"><h2>${et ? 'Nos outros treinos' : 'Séries em cada treino'}</h2><div class="cartao">${outros.map((q) => linha(`mudarSeries:${q.id}:${e.id}`, q.nome, metaDesc(exT(q, e.id)), svg(I.lapis, 20, 2))).join('')}</div></div>` : ''}
+      ${hist.length ? `<div class="bloco" style="gap:8px"><h2>Evolução da carga</h2>${grafico(e.id)}</div><div class="bloco" style="gap:8px"><h2>Últimos treinos</h2><div class="cartao">${hist.slice(0, 5).map((s) => { const x = s.ex.find((q) => q.exId === e.id); return linha('ir:sessao:' + s.id, curta(s.ini) + ', ' + s.nome, textoSeries(x.series, x.equip) + (x.nota ? '. ' + x.nota : '')); }).join('')}</div></div>` : ''}<div>${Object.keys(D.exercicios).length > 1 ? `<button class="botao texto" data-a="ir:juntar:${e.id}">Juntar com outro exercício</button>` : ''}<button class="botao texto perigo" data-a="excluirEx:${e.id}">Excluir exercício</button></div></div>`;
   },
   // Mesmo visual da tela de ver, com tudo editável no lugar
   editar() {
@@ -338,7 +349,7 @@ const TELAS = {
     return topo('Voltar') + `<div class="tela" style="gap:16px"><div class="tituloLetra edita"><input class="r" data-c="letraTreino" aria-label="Letra do treino" value="${h(r.letra || '')}" placeholder="${h(letraLivre())}" maxlength="2" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><div><textarea data-c="nomeTreino" aria-label="Nome do treino" rows="1" placeholder="Nome do treino" autocomplete="off" enterkeyhint="done">${h(r.nome)}</textarea></div></div>
       <span class="sub" style="margin-top:-6px">Toque na letra ou no nome para mudar. Sem letra, o app escolhe pela ordem da semana.</span>
       <div class="bloco" style="gap:8px"><h2>Dias da semana</h2>${opcoes(7, DIAS, (_, i) => r.dias.includes(i), 'dia')}</div>
-      <div class="bloco" style="gap:8px"><h2>Exercícios</h2>${r.ex.length ? `<div class="cartao" id="ordem">${r.ex.map((id, i) => { const e = D.exercicios[id]; return `<div class="ordem"><button class="alca" data-i="${i}" aria-label="Mudar a posição de ${h(e.nome)}">${svg('M5 9h14M5 15h14', 22, 2.2)}</button><button class="abreEx" data-a="editarEx:${id}">${mini(e.foto) || `<span class="mini semfoto">${svg(I[e.equip], 26, 1.8)}</span>`}<span>${h(e.nome)}<small>${meta(e)}${e.lista ? '' : ', descanso ' + textoDesc(e.descanso)}</small></span></button><button class="tira" data-a="tirar:${i}" aria-label="Tirar ${h(e.nome)}">${svg(I.x, 20, 2.2)}</button></div>`; }).join('')}</div>${r.ex.length > 1 ? '<span class="sub">Segure nas duas linhas e arraste para mudar a ordem.</span>' : ''}` : '<p class="sub">Nenhum exercício ainda.</p>'}
+      <div class="bloco" style="gap:8px"><h2>Exercícios</h2>${r.ex.length ? `<div class="cartao" id="ordem">${r.ex.map((id, i) => { const e = exT(r, id); return `<div class="ordem"><button class="alca" data-i="${i}" aria-label="Mudar a posição de ${h(e.nome)}">${svg('M5 9h14M5 15h14', 22, 2.2)}</button><button class="abreEx" data-a="planoEx:${id}">${mini(e.foto) || `<span class="mini semfoto">${svg(I[e.equip], 26, 1.8)}</span>`}<span>${h(e.nome)}<small>${metaDesc(e)}</small></span></button><button class="tira" data-a="tirar:${i}" aria-label="Tirar ${h(e.nome)}">${svg(I.x, 20, 2.2)}</button></div>`; }).join('')}</div><span class="sub">Toque no exercício para mudar as séries.${r.ex.length > 1 ? ' Segure nas duas linhas e arraste para mudar a ordem.' : ''}</span>` : '<p class="sub">Nenhum exercício ainda.</p>'}
       <button class="botao vazado" data-a="addEx" style="margin-top:4px">${svg(I.mais, 22, 2.6)}Adicionar exercício</button></div>${r.novo ? '' : '<button class="botao texto perigo" data-a="excluirTreino">Excluir treino</button>'}</div>
       <div class="pe"><button class="botao acao" data-a="salvarEdicao">Salvar</button></div>`;
   },
@@ -356,10 +367,24 @@ const TELAS = {
       <div class="cartao" id="fotoex">${blocoFoto()}</div>
       <div class="bloco" style="gap:8px"><b style="font-weight:600">Músculo</b>${opcoes(4, MUSCULOS, (t) => t === r.musculo, 'musculo')}</div>
       <div class="bloco" style="gap:8px"><b style="font-weight:600">Equipamento</b>${opcoes(4, EQUIP, (t) => t === r.equip, 'equip', true)}</div>
+      <span class="sub">As séries, repetições e o descanso você escolhe em cada treino.</span>
+      <label class="campo">Observação<textarea data-c="obs" rows="1" placeholder="Ex.: banco na altura 4" enterkeyhint="done">${h(r.obs)}</textarea></label>${r.id ? '<button class="botao texto perigo" data-a="excluirEx">Excluir exercício</button>' : ''}</div>
+      <div class="pe"><button class="botao acao" data-a="salvarEx">${tela.pegar && !r.id ? 'Salvar e escolher as séries' : 'Salvar exercício'}</button></div>`;
+  },
+  // Séries, repetições e descanso de um exercício dentro de um treino
+  plano(p) {
+    const r = rascEx, m = mini(r.foto), nome = p.t ? treino(p.t).nome : rasc.nome.trim();
+    return topo('Voltar') + `<div class="tela" style="gap:16px"><div class="cabPlano">${m || `<span class="mini semfoto">${svg(I[r.equip], 28, 1.8)}</span>`}<div><h1 style="font-size:${r.nome.length > 32 ? 26 : 32}px">${h(r.nome)}</h1><span class="sub">${nome ? 'No treino ' + h(nome) : 'Neste treino'}</span></div></div>
       <div class="bloco" style="gap:8px"><b style="font-weight:600">Séries</b>${opcoes(2, ['Todas iguais', 'Cada uma diferente'], (_, i) => !!i === !!r.lista, 'modoSeries')}
       ${r.lista ? `<div class="cartao">${r.lista.map((s, i) => `<button class="linha sr" data-a="folhaSr:${i}"><i class="c">${i + 1}</i><span>${TIPOS[s.tipo]}<small>${descDe(s.descanso) === null ? 'Descanso livre' : s.descanso ? 'Descanso ' + mmss(s.descanso) : 'Sem descanso'}</small></span><b class="c">${repsTxt(s)}${s.reps ? ' reps' : ''}</b>${svg(I.seta)}</button>`).join('')}</div>${r.lista.length < 20 ? `<button class="botao texto" data-a="maisSr">${svg(I.mais, 22, 2.6)}Adicionar série</button>` : ''}` : `<div class="cartao">${conta2('Séries', 'fs', r.series)}${interruptor('livre', !r.reps && !r.repsMax, 'Repetições livres', 'Sem meta, no feeling')}${!r.reps && !r.repsMax ? '' : `<div class="linha"><span>Repetições<small>Ex.: 8-12 ou só 10</small></span><span class="faixa"><input data-c="repsDe" inputmode="numeric" autocomplete="off" maxlength="3" aria-label="Repetições, de" value="${r.reps ?? ''}"><b>-</b><input data-c="repsAte" inputmode="numeric" autocomplete="off" maxlength="3" aria-label="Repetições, até" value="${r.repsMax ?? ''}"></span></div>`}${chaveDescanso('livreDesc', r.descanso)}${descDe(r.descanso) === null ? '' : conta2('Descanso', 'fd', mmss(r.descanso))}</div>`}</div>
-      <label class="campo">Observação<textarea data-c="obs" rows="1" placeholder="Ex.: banco na altura 4" enterkeyhint="done">${h(r.obs)}</textarea></label>${r.id ? '<button class="botao texto perigo" data-a="excluirEx">Excluir exercício</button>' : ''}</div>
-      <div class="pe"><button class="botao acao" data-a="salvarEx">Salvar exercício</button></div>`;
+      ${treinosDe(r.id).some((t) => t.id !== (p.t || rasc.id)) ? '<span class="sub">Vale só para este treino. Nos outros, as séries continuam como estão. O histórico do exercício é um só.</span>' : ''}</div>
+      <div class="pe"><button class="botao acao" data-a="salvarPlano">${p.t ? 'Salvar séries' : 'Pronto'}</button></div>`;
+  },
+  juntar(p) {
+    const e = D.exercicios[p.id], w = palavras(e.nome), perto = (q) => palavras(q.nome).filter((x) => w.includes(x)).length * 2 + (q.musculo === e.musculo ? 1 : 0) + (q.equip === e.equip ? 1 : 0);
+    const l = Object.values(D.exercicios).filter((q) => q.id !== e.id).sort((a, b) => perto(b) - perto(a) || a.nome.localeCompare(b.nome, 'pt'));
+    return topo('Voltar') + `<div class="tela" style="gap:16px"><h1 style="font-size:32px">Juntar em qual exercício?</h1><p class="sub">O histórico e os treinos de <b>${h(e.nome)}</b> passam para o exercício que você escolher. Cada treino continua com as suas séries.</p>
+      <div class="cartao">${l.map((q) => `<button class="linha fotoex" data-a="juntarEm:${q.id}">${mini(q.foto) || `<span class="mini semfoto">${svg(I[q.equip], 28, 1.8)}</span>`}<span>${h(q.nome)}<small>${q.musculo}, ${q.equip.toLowerCase()}</small></span>${svg(I.seta)}</button>`).join('')}</div></div>`;
   },
   imagens(t) {
     const m = t.m || MUSCULOS[0];
@@ -412,7 +437,7 @@ const TELAS = {
 };
 const DIAS_L = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo'];
 const horaDe = (t) => { const d = new Date(t); return (inicioDia(t) < inicioDia(Date.now()) ? curta(t) + ' ' : '') + 'às ' + d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
-const pronto = (x) => x.feitas.length >= D.exercicios[x.exId].series;
+const pronto = (x) => x.feitas.length >= exA(x).series;
 const valor = (s, e, vazio = 'feita') => (e.equip === 'Corpo' && !s.kg ? (s.reps ? s.reps + ' reps' : vazio) : num(s.kg) + ' kg' + (s.reps ? ' × ' + s.reps : ''));
 // Sem o "kg" quando tem repetições: 60 × 12. Cabe ao lado do último treino.
 const valorCurto = (s, e, vazio) => (s.kg && s.reps ? num(s.kg) + ' × ' + s.reps : valor(s, e, vazio));
@@ -473,7 +498,7 @@ function pesoHtml() {
 function preparar(x) { x.kg = 0; x.reps = 0; }
 // Série de agora na lista: a meta enquanto nada foi preenchido, depois o que está nos campos
 function agoraTxt(x) {
-  const e = D.exercicios[x.exId], q = seriesDe(e)[x.feitas.length];
+  const e = exA(x), q = seriesDe(e)[x.feitas.length];
   return x.kg || x.reps ? (ultima(e.id) ? valorCurto : valor)(x, e, 'livre') : q ? repsTxt(q) + (q.reps ? ' reps' : '') : '–';
 }
 function arrumarLista() { if (rascEx && rascEx.lista) { rascEx.lista = rascEx.lista.map((s) => ({ ...s, ...faixa(s.reps, s.repsMax) })); rascEx.series = rascEx.lista.length; } }
@@ -490,8 +515,8 @@ const letraLivre = () => letras(porDia([...D.treinos.filter((t) => t.id !== rasc
 
 // ---------- ações ----------
 function comecar(id) {
-  const t = treino(id);
-  D.atual = { treinoId: id, letra: letras()[id], nome: t.nome, ini: Date.now(), i: 0, descFim: 0, descTot: 0, descEsc: 0, descUlt: 0, sens: '', nota: '', ex: t.ex.map((i) => { const e = D.exercicios[i]; return { exId: i, kg: 0, reps: 0, feitas: [] }; }) };
+  const t = treino(id); refAqui = false;
+  D.atual = { treinoId: id, plano: Object.fromEntries(t.ex.map((i) => [i, soPlano(planoEm(t, i))])), letra: letras()[id], nome: t.nome, ini: Date.now(), i: 0, descFim: 0, descTot: 0, descEsc: 0, descUlt: 0, sens: '', nota: '', ex: t.ex.map((i) => ({ exId: i, kg: 0, reps: 0, feitas: [] })) };
   salvar(); pilha = [{ n: 'hoje' }]; tela = { n: 'treino' }; desenhar('vai');
 }
 const ACOES = {
@@ -499,9 +524,10 @@ const ACOES = {
   continuar: () => ir('treino'),
   comecar(id) { if (D.atual) return ir('treino'); comecar(id); },
   exercicio(i) { D.atual.i = +i; salvar(); ir('exec'); },
+  verRef(i) { if (refAqui === !!+i) return; refAqui = !!+i; desenhar(); $('.compara').classList.add(refAqui ? 'refAqui' : 'refUlt'); }, verNoTreino(t, id) { ir('verEx', { id, t }); },
   extra() { tela.extra = true; desenhar(); },
   concluir(sem) {
-    const A = D.atual, x = A.ex[A.i], e = D.exercicios[x.exId];
+    const A = D.atual, x = A.ex[A.i], e = exA(x);
     // Uma pergunta só, mesmo quando falta mais de uma coisa; sempre dá para concluir zerado
     const semKg = !x.kg && e.equip !== 'Corpo', barra = e.equip === 'Barra';
     if (!sem && (semKg || !x.reps)) return confirmar(
@@ -564,7 +590,7 @@ const ACOES = {
     if (!salvar()) { D.atual = guarda; D.sessoes.pop(); return avisar('Não consegui salvar. Faça um backup em Ajustes.'); }
     raiz('hoje'); avisar('Treino salvo');
   },
-  novoTreino() { rasc = { id: novoId(), novo: true, nome: '', dias: [], ex: [] }; ir('editar'); },
+  novoTreino() { rasc = { id: novoId(), novo: true, nome: '', dias: [], ex: [], plano: {} }; ir('editar'); },
   editar(id) { rasc = structuredClone(treino(id)); ir('editar'); },
   dia(i) { i = +i; rasc.dias = rasc.dias.includes(i) ? rasc.dias.filter((d) => d !== i) : [...rasc.dias, i]; desenhar(); },
   mover(i, d) { i = +i; const j = i + +d, l = rasc.ex; if (j >= 0 && j < l.length) { [l[i], l[j]] = [l[j], l[i]]; desenhar(); } },
@@ -576,16 +602,31 @@ const ACOES = {
   escolherEx() { fechar(); ir('exercicios', { pegar: true, sel: [] }); },
   cadastrarNoTreino() { if (!$('#folha').hidden) fechar(); novoEx(); tela.pegar = true; },
   pegar(id) { const s = tela.sel, n = s.length; tela.sel = s.includes(id) ? s.filter((i) => i !== id) : [...s, id]; desenhar(); if (!n) $('#app .pe').classList.add('surge'); },
-  addSel() { const n = tela.sel.length; rasc.ex.push(...tela.sel); voltar(); avisar(n === 1 ? 'Exercício adicionado' : n + ' exercícios adicionados'); },
+  addSel() { const n = tela.sel.length; porNoRasc(tela.sel); voltar(); avisar((n === 1 ? 'Exercício adicionado' : n + ' exercícios adicionados') + '. Toque para ajustar as séries'); },
+  // Séries do exercício dentro do treino que está sendo montado, ou direto em um treino salvo
+  planoEx(id) { rascEx = { ...exT(rasc, id), id }; if (rascEx.lista) rascEx.lista = structuredClone(rascEx.lista); ir('plano'); },
+  mudarSeries(t, id) { rascEx = structuredClone(exT(treino(t), id)); ir('plano', { t }); },
+  salvarPlano() {
+    const r = rascEx; arrumarLista(); Object.assign(r, faixa(r.reps, r.repsMax)); const p = soPlano(r), t = tela.t && treino(tela.t);
+    if (t) { t.plano[r.id] = p; usarPlano(t, r.id); gravar(false); } else { rasc.plano[r.id] = p; }
+    voltar(); avisar(t ? 'Séries salvas' : 'Toque em Salvar para guardar o treino');
+  },
+  juntarEm(para) {
+    const de = tela.id, a = D.exercicios[de], b = D.exercicios[para]; if (D.atual && D.atual.ex.some((x) => x.exId === de || x.exId === para)) return avisar('Termine o treino de agora antes de juntar');
+    confirmar('Juntar exercícios?', `O histórico e os treinos de ${a.nome} passam para ${b.nome}, e só ${b.nome} continua cadastrado. Não dá para desfazer.`, 'Juntar', () => {
+      juntarExercicios(de, para); gravar(false); guardarFotos(); pilha = pilha.filter((t) => !(['verEx', 'juntar', 'plano'].includes(t.n) && t.id === de)); tela = { n: 'verEx', id: para }; desenhar('vai'); avisar('Exercícios juntados');
+    }, false, 'Voltar');
+  },
   salvarEdicao() {
     const r = rasc; r.nome = r.nome.trim(); if (!r.nome) { avisar('Dê um nome ao treino'); return $('[data-c=nomeTreino]').focus(); }
-    const t = { id: r.id, nome: r.nome, dias: [...r.dias].sort((a, b) => a - b), ex: r.ex, ...(limpaLetra(r.letra || '') ? { letra: limpaLetra(r.letra) } : {}) }, i = D.treinos.findIndex((x) => x.id === r.id);
-    if (i < 0) D.treinos.push(t); else D.treinos[i] = t;
+    const t = { id: r.id, nome: r.nome, dias: [...r.dias].sort((a, b) => a - b), ex: r.ex, plano: Object.fromEntries(r.ex.map((id) => [id, soPlano(planoEm(r, id))])), ...(limpaLetra(r.letra || '') ? { letra: limpaLetra(r.letra) } : {}) }, i = D.treinos.findIndex((x) => x.id === r.id);
+    const antes = D.treinos[i]; if (i < 0) D.treinos.push(t); else D.treinos[i] = t;
+    t.ex.forEach((id) => { if (!antes || JSON.stringify((antes.plano || {})[id]) !== JSON.stringify(t.plano[id])) usarPlano(t, id); });
     D.treinos = porDia(D.treinos); const igual = t.letra && D.treinos.find((x) => x.id !== t.id && x.letra === t.letra);
     gravar(false); voltar(); avisar(igual ? `Salvo. ${igual.nome} também usa a letra ${t.letra}` : t.ex.length ? 'Treino salvo' : 'Salvo, mas ainda sem exercícios');
   },
   excluirTreino() { confirmar('Excluir treino?', 'O histórico dos treinos já feitos continua.', 'Excluir', () => { D.treinos = D.treinos.filter((t) => t.id !== rasc.id); gravar(false); while (pilha.length && pilha[pilha.length - 1].n === 'ver') pilha.pop(); voltar(); }); },
-  novoEx: () => { const pegar = tela.pegar; if (pegar && tela.sel) { rasc.ex.push(...tela.sel); tela.sel = []; } novoEx(); tela.pegar = pegar; },
+  novoEx: () => { const pegar = tela.pegar; if (pegar && tela.sel) { porNoRasc(tela.sel); tela.sel = []; } novoEx(); tela.pegar = pegar; },
   editarEx(id) { rascEx = structuredClone(D.exercicios[id]); ir('exercicio'); },
   musculo(i) { rascEx.musculo = MUSCULOS[i]; desenhar(); }, equip(i) { rascEx.equip = EQUIP[i]; desenhar(); },
   modoSeries(i) { const r = rascEx; if (+i && !r.lista) { Object.assign(r, faixa(r.reps, r.repsMax)); r.lista = r.guardada || seriesDe(r); r.series = r.lista.length; } else if (!+i && r.lista) { r.guardada = r.lista; delete r.lista; } desenhar(); },
@@ -625,8 +666,8 @@ const ACOES = {
     const novo = !r.id, pegar = tela.pegar; if (novo) r.id = novoId();
     r.foto = fotoAtual(); arrumarLista(); delete r.guardada; delete r.antes; delete r.descAntes; Object.assign(r, faixa(r.reps, r.repsMax)); D.exercicios[r.id] = structuredClone(r); gravar(false);
     const f = r.foto[0] === 'm' && r.foto.slice(2); if (f) noBanco((s) => s.put(FOTOS[f], f)).catch(() => avisar('Não consegui guardar a foto')); guardarFotos();
-    if (novo && pegar) { rasc.ex.push(r.id); while (pilha.length && tela.n !== 'editar') tela = pilha.pop(); desenhar('volta'); } else voltar();
-    avisar('Exercício salvo');
+    // Cadastrado de dentro do treino: entra nele e já abre as séries
+    if (novo && pegar) { porNoRasc([r.id]); while (pilha.length && tela.n !== 'editar') tela = pilha.pop(); ACOES.planoEx(r.id); } else { voltar(); avisar('Exercício salvo'); }
   },
   // Pela lista, pelos detalhes ou pela edição do exercício
   excluirEx(id = rascEx.id) {
@@ -634,7 +675,7 @@ const ACOES = {
     const e = D.exercicios[id], em = treinosDe(id).map((t) => t.nome);
     confirmar('Excluir exercício?', `${e.nome}. ${em.length ? `Ele sai ${em.length > 1 ? 'dos treinos' : 'do treino'} ${em.join(', ').replace(/, ([^,]*)$/, ' e $1')}.` : 'Ele não está em nenhum treino.'} O histórico continua.`, 'Excluir', async () => {
       const linha = tela.n === 'exercicios' && $(`[data-a="excluirEx:${id}"]`);
-      delete D.exercicios[id]; D.treinos.forEach((t) => { t.ex = t.ex.filter((i) => i !== id); }); if (rasc) rasc.ex = rasc.ex.filter((i) => i !== id); gravar(false);
+      delete D.exercicios[id]; D.treinos.forEach((t) => { t.ex = t.ex.filter((i) => i !== id); delete t.plano[id]; }); if (rasc) rasc.ex = rasc.ex.filter((i) => i !== id); gravar(false);
       if (linha) {
         await encolher(linha.parentElement);
         if (tela.n === 'exercicios') desenhar();
@@ -655,6 +696,13 @@ const ACOES = {
   async procurar() { if (!registro) return avisar('Abra pelo endereço do app para atualizar'); avisar('Procurando...'); try { await registro.update(); setTimeout(() => { if (!registro.installing && !registro.waiting) avisar('Você já está na última versão'); }, 900); } catch (e) { avisar('Sem internet agora'); } }
 };
 function novoEx() { rascEx = { nome: '', musculo: 'Peito', equip: 'Barra', series: 3, reps: 10, repsMax: null, descanso: 60, obs: '' }; ir('exercicio'); }
+// Exercício entra no treino com as últimas séries usadas nele, em qualquer treino
+function porNoRasc(ids) { ids.forEach((id) => { rasc.ex.push(id); rasc.plano[id] = soPlano(D.exercicios[id]); }); }
+// Séries mudaram em um treino: viram a sugestão do exercício e, se ele está sendo feito agora, já valem
+function usarPlano(t, id) {
+  const e = D.exercicios[id], A = D.atual; delete e.lista; Object.assign(e, soPlano(t.plano[id]));
+  if (A && A.treinoId === t.id && A.plano[id]) A.plano[id] = soPlano(t.plano[id]);
+}
 function descartar() { D.atual = null; salvar(); raiz('hoje'); }
 let aoAnotar = null;
 function folhaNota(titulo, txt, exemplo, fn) {
