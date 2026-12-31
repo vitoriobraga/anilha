@@ -1,12 +1,12 @@
 const $ = (s, r = document) => r.querySelector(s);
 const h = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const svg = (d, t = 22, w = 2.2, cor = 'currentColor') => `<svg width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="${cor}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-const I = { cresce: 'M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7', lapis: 'M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.6zM14.5 6l3 3', envia: 'M12 15V3.5M8 7l4-4 4 4M6 11H5v9.5h14V11h-1', nota: 'M5 4h14v11l-5 5H5zM14 20v-5h5M8.5 8.5h7M8.5 12h4', engrenagem: 'M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6', menu: 'M4 7h16M4 12h16M4 17h16', perfil: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4.5 20.5c.8-3.8 3.8-5.7 7.5-5.7s6.7 1.9 7.5 5.7', foto: 'M4 8h3.5L9 5.5h6L16.5 8H20v11H4zM12 16.5a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4', copia: 'M8 8h11v11H8zM5 16V5h11', halter: 'M2 12h3M19 12h3M9.5 12h5M5 8v8M9.5 5v14M14.5 5v14M19 8v8', lista: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01', sobe: 'M4 18l5.5-6 4 3.5L20 7M15 7h5v5', seta: 'M9 5l7 7-7 7', volta: 'M15 5l-7 7 7 7', mais: 'M12 5v14M5 12h14', menos: 'M5 12h14', ok: 'M5 12.5l4.5 4.5L19 7', ajustes: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5', x: 'M7 7l10 10M17 7L7 17', cima: 'M6 15l6-6 6 6', baixo: 'M6 9l6 6 6-6', vai: 'M5 12h13M13 6l6 6-6 6',
+const I = { peso: 'M8.2 10L7.4 5.9a2 2 0 0 1 2-2.4h5.2a2 2 0 0 1 2 2.4L15.8 10M12 20.7a6.1 6.1 0 1 0 0-12.2 6.1 6.1 0 0 0 0 12.2', lixo: 'M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.9 12.5h9.2L17.5 7M10.2 10.8v5M13.8 10.8v5', cresce: 'M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7', lapis: 'M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.6zM14.5 6l3 3', envia: 'M12 15V3.5M8 7l4-4 4 4M6 11H5v9.5h14V11h-1', nota: 'M5 4h14v11l-5 5H5zM14 20v-5h5M8.5 8.5h7M8.5 12h4', engrenagem: 'M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6', menu: 'M4 7h16M4 12h16M4 17h16', perfil: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4.5 20.5c.8-3.8 3.8-5.7 7.5-5.7s6.7 1.9 7.5 5.7', foto: 'M4 8h3.5L9 5.5h6L16.5 8H20v11H4zM12 16.5a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4', copia: 'M8 8h11v11H8zM5 16V5h11', halter: 'M2 12h3M19 12h3M9.5 12h5M5 8v8M9.5 5v14M14.5 5v14M19 8v8', lista: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01', sobe: 'M4 18l5.5-6 4 3.5L20 7M15 7h5v5', seta: 'M9 5l7 7-7 7', volta: 'M15 5l-7 7 7 7', mais: 'M12 5v14M5 12h14', menos: 'M5 12h14', ok: 'M5 12.5l4.5 4.5L19 7', ajustes: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5', x: 'M7 7l10 10M17 7L7 17', cima: 'M6 15l6-6 6 6', baixo: 'M6 9l6 6 6-6', vai: 'M5 12h13M13 6l6 6-6 6',
   Barra: 'M1.5 12h21M6 6v12M18 6v12M3.5 9v6M20.5 9v6', Halter: 'M9 12h6M9 6.5v11M15 6.5v11M5.5 9v6M18.5 9v6', Máquina: 'M5 21V3h14v18M8.5 11h7M8.5 14.5h7M8.5 18h7M12 3v8', Corpo: 'M12 6.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4M5 10h14M12 10v6M12 16l-3.5 5.5M12 16l3.5 5.5' };
 
 // ---------- navegação ----------
 let tela = { n: 'hoje' }, pilha = [], rasc = null, rascEx = null, medidaSem = 'Séries', mesCal = 0;
-function ir(n, p = {}) { pilha.push(tela); tela = { n, ...p }; desenhar('vai'); }
+function ir(n, p = {}) { const t = $('#app .tela'); if (t) tela.y = t.scrollTop; pilha.push(tela); tela = { n, ...p }; desenhar('vai'); }
 function raiz(n) { pilha = []; tela = { n }; desenhar('raiz'); }
 function voltar() { tela = pilha.pop() || { n: 'hoje' }; desenhar('volta'); }
 function desenhar(nova) {
@@ -15,7 +15,7 @@ function desenhar(nova) {
   app.dataset.anim = nova || ''; // vai, volta ou raiz: o sentido da animação da tela (app.css)
   app.innerHTML = TELAS[tela.n](tela);
   const t = $('.tela', app);
-  if (t) { if (!nova) t.scrollTop = y; }
+  if (t) { if (!nova) t.scrollTop = y; else if (nova === 'volta') t.scrollTop = tela.y || 0; }
   crescer(); tique(); telaAcesa(); lugarAviso();
 }
 // O campo do nome cresce para mostrar o nome inteiro
@@ -52,8 +52,8 @@ function confirmar(titulo, texto, sim, fn, perigo = true, nao = 'Cancelar') {
 
 // ---------- pedaços ----------
 // Telas do menu lateral. Função nova: criar a tela em TELAS e colocar uma linha aqui.
-const MENU = [['hoje', 'Hoje', 'halter'], ['evolucao', 'Evolução', 'sobe'], ['treinos', 'Treinos', 'lista']]; // Ajustes fica na engrenagem, embaixo
-const barra = (t, sub) => `<div class="topo raiz"><button class="icone${novaVersao ? ' ponto' : ''}" data-a="menu" aria-label="Menu">${svg(I.menu, 26, 2.4)}</button>${sub ? `<span class="sub">${sub}</span>` : `<h1>${h(t)}</h1>`}</div>`;
+const MENU = [['hoje', 'Hoje', 'halter'], ['evolucao', 'Evolução', 'sobe'], ['treinos', 'Treinos', 'lista'], ['exercicios', 'Exercícios', 'peso']]; // Ajustes fica na engrenagem, embaixo
+const barra = (t, sub, dir = '') => `<div class="topo raiz"><button class="icone${novaVersao ? ' ponto' : ''}" data-a="menu" aria-label="Menu">${svg(I.menu, 26, 2.4)}</button>${sub ? `<span class="sub">${sub}</span>` : `<h1>${h(t)}</h1>`}${dir}</div>`;
 const rosto = () => { const q = quadros(D.perfil.foto); return `<span class="rosto">${q.length ? `<img src="${q[0]}" alt="">` : svg(I.perfil, 30, 1.9)}</span>`; };
 const resumoPerfil = () => { const p = D.perfil, i = idade(p.nasc); return [i === null ? '' : plural(i, 'ano', 'anos'), p.peso ? num(p.peso) + ' kg' : '', p.altura ? metros(p.altura) + ' m' : ''].filter(Boolean).join(', '); };
 const metros = (cm) => (cm / 100).toFixed(2).replace('.', ',');
@@ -156,6 +156,30 @@ async function guardarFotos() {
 }
 const fotoAtual = () => (rascEx.foto === undefined ? acharFoto(rascEx.nome, rascEx.musculo, rascEx.equip) : rascEx.foto);
 const blocoFoto = () => { const f = fotoAtual(), m = mini(f, true); return `<button class="linha fotoex" data-a="folhaFoto">${m || `<span class="mini semfoto">${svg(I.foto, 28, 1.8)}</span>`}<span>${m ? 'Imagem' : 'Colocar imagem'}<small>${m ? 'Toque para trocar' : 'Foto pronta ou sua'}</small></span>${svg(I.seta)}</button>`; };
+// Em quantos treinos o exercício está cadastrado
+const treinosDe = (id) => D.treinos.filter((t) => t.ex.includes(id));
+const seloTreinos = (id) => { const n = treinosDe(id).length; return `<em class="emTreinos${n ? '' : ' zero'}">${n ? 'Em ' + plural(n, 'treino', 'treinos') : 'Em nenhum treino'}</em>`; };
+function listaEx() {
+  const p = palavras(tela.q || ''), sel = tela.sel || [], todos = Object.values(D.exercicios).filter((e) => !tela.pegar || !rasc.ex.includes(e.id));
+  const l = todos.filter((e) => p.every((w) => palavras(e.nome + ' ' + e.musculo + ' ' + e.equip).some((x) => x.startsWith(w)))).sort((a, b) => a.nome.localeCompare(b.nome, 'pt'));
+  if (!l.length) return `<p class="sub">${todos.length ? 'Nenhum exercício cadastrado com esse nome.' : 'Você ainda não cadastrou nenhum exercício.'}</p>${tela.pegar ? `<button class="botao vazado" data-a="novoEx">${svg(I.mais, 22, 2.6)}Cadastrar novo exercício</button>` : ''}`;
+  return MUSCULOS.map((m) => {
+    const g = l.filter((e) => e.musculo === m); if (!g.length) return '';
+    return `<div class="bloco" style="gap:8px"><h2>${m}</h2><div class="cartao">${g.map((e) => {
+      const corpo = `${mini(e.foto) || `<span class="mini semfoto">${svg(I[e.equip], 28, 1.8)}</span>`}<span>${h(e.nome)}<small>${plano(e)}</small>${seloTreinos(e.id)}</span>`, on = sel.includes(e.id);
+      return tela.pegar ? `<button class="linha fotoex pega" data-a="pegar:${e.id}" aria-pressed="${on}">${corpo}<i class="marca2">${on ? svg(I.ok, 17, 3.2) : ''}</i></button>`
+        : `<div class="linha comlixo"><button class="fotoex" data-a="ir:verEx:${e.id}">${corpo}</button><button class="icone lixo" data-a="excluirEx:${e.id}" aria-label="Excluir ${h(e.nome)}">${svg(I.lixo, 21, 1.9)}</button></div>`;
+    }).join('')}</div></div>`;
+  }).join('');
+}
+// Área de imagens: as prontas do app e as fotos da pessoa, cada uma com o exercício em que está
+const usoDaFoto = (f) => Object.values(D.exercicios).filter((e) => e.foto === f);
+const minhasFotos = () => [...new Set(Object.values(D.exercicios).map((e) => e.foto).filter((f) => f && f[0] === 'm' && quadros(f).length))];
+function imagensHtml() {
+  if (tela.aba) return minhasFotos().map((f) => `<button data-a="verImagem:${f}">${mini(f)}<span>${h(usoDaFoto(f).map((e) => e.nome).join(', '))}</span></button>`).join('') || '<p class="sub">Você ainda não colocou nenhuma foto sua. Para colocar, edite um exercício, toque na imagem e escolha Usar uma foto minha.</p>';
+  const p = palavras(tela.q || ''), m = tela.m || MUSCULOS[0], l = CATALOGO.filter((c) => (p.length ? p.every((w) => palavras(c.nome + ' ' + c.musculo).some((x) => x.startsWith(w))) : c.musculo === m));
+  return l.map((c) => `<button data-a="verImagem:${c.foto}">${mini(c.foto)}<span>${h(c.nome)}${usoDaFoto(c.foto).length ? '<em class="emTreinos">Em uso</em>' : ''}</span></button>`).join('') || '<p class="sub">Não achei nenhuma imagem com esse nome.</p>';
+}
 function galeriaHtml() {
   const p = palavras(tela.q || ''), l = CATALOGO.filter((c) => (p.length ? p.every((w) => palavras(c.nome + ' ' + c.musculo).some((x) => x.startsWith(w))) : c.musculo === tela.m));
   return l.length ? l.map((c) => `<button data-a="usarFoto:${CATALOGO.indexOf(c)}"${c.foto === fotoAtual() ? ' aria-pressed="true"' : ''}>${mini(c.foto)}<span>${h(c.nome)}</span></button>`).join('') : '<p class="sub">Não achei esse exercício. Tente outro nome ou use uma foto sua.</p>';
@@ -258,7 +282,7 @@ const TELAS = {
   },
   treinos() {
     return `${barra('Meus treinos')}<div class="tela" style="gap:14px">${D.treinos.map((t, i) => cartaoTreino(t, i, 'ir:ver')).join('') || '<p class="sub">Você ainda não montou nenhum treino.</p>'}
-      <button class="botao vazado" data-a="novoTreino">${svg(I.mais, 22, 2.6)}Novo treino</button><div class="cartao">${linha('ir:exercicios', 'Meus exercícios', plural(Object.keys(D.exercicios).length, 'cadastrado', 'cadastrados'))}${linha('treinoPronto', 'Adicionar treino pronto', 'Por código ou arquivo')}${D.treinos.some((t) => t.ex.length) ? linha('compartilhar', 'Compartilhar todos', 'Só os treinos, sem cargas nem histórico') : ''}</div></div>`;
+      <button class="botao vazado" data-a="novoTreino">${svg(I.mais, 22, 2.6)}Novo treino</button><div class="cartao">${linha('treinoPronto', 'Adicionar treino pronto', 'Por código ou arquivo')}${D.treinos.some((t) => t.ex.length) ? linha('compartilhar', 'Compartilhar todos', 'Só os treinos, sem cargas nem histórico') : ''}</div></div>`;
   },
   // Só para olhar: nada aqui muda o treino. O lápis abre a edição.
   ver(p) {
@@ -268,10 +292,10 @@ const TELAS = {
   },
   verEx(p) {
     const e = D.exercicios[p.id], m = mini(e.foto, true), hist = D.sessoes.filter((s) => s.ex.some((x) => x.exId === e.id && x.series.length)).reverse();
-    return topo('Voltar', lapis('editarEx:' + e.id)) + `<div class="tela" style="gap:16px"><div class="bloco" style="gap:4px"><h1 style="font-size:${e.nome.length > 60 ? 24 : e.nome.length > 32 ? 30 : 38}px">${h(e.nome)}</h1><span class="sub">${e.musculo}, ${e.equip.toLowerCase()}</span></div>
+    return topo('Voltar', lapis('editarEx:' + e.id)) + `<div class="tela" style="gap:16px"><div class="bloco" style="gap:4px"><h1 style="font-size:${e.nome.length > 60 ? 24 : e.nome.length > 32 ? 30 : 38}px">${h(e.nome)}</h1><span class="sub">${e.musculo}, ${e.equip.toLowerCase()}</span><span class="sub">${treinosDe(e.id).length ? `Em ${plural(treinosDe(e.id).length, 'treino', 'treinos')}: ${h(treinosDe(e.id).map((t) => t.nome).join(', '))}` : 'Em nenhum treino'}</span></div>
       ${m ? `<div class="grande">${m}</div>` : ''}${e.obs ? `<div class="cartao" style="padding:14px 16px">${h(e.obs)}</div>` : ''}
       <div class="bloco" style="gap:8px"><h2>Séries</h2><div class="cartao">${seriesDe(e).map((s, i) => `<div class="linha sr parado"><i class="c">${i + 1}</i><span>${e.lista ? TIPOS[s.tipo] : 'Série ' + (i + 1)}<small>${frase(textoDesc(s.descanso, true))}</small></span><b class="c">${repsTxt(s)}${s.reps ? ' reps' : ''}</b></div>`).join('')}</div></div>
-      ${hist.length ? `<div class="bloco" style="gap:8px"><h2>Evolução da carga</h2>${grafico(e.id)}</div><div class="bloco" style="gap:8px"><h2>Últimos treinos</h2><div class="cartao">${hist.slice(0, 5).map((s) => { const x = s.ex.find((q) => q.exId === e.id); return linha('ir:sessao:' + s.id, curta(s.ini), textoSeries(x.series, x.equip) + (x.nota ? '. ' + x.nota : '')); }).join('')}</div></div>` : ''}</div>`;
+      ${hist.length ? `<div class="bloco" style="gap:8px"><h2>Evolução da carga</h2>${grafico(e.id)}</div><div class="bloco" style="gap:8px"><h2>Últimos treinos</h2><div class="cartao">${hist.slice(0, 5).map((s) => { const x = s.ex.find((q) => q.exId === e.id); return linha('ir:sessao:' + s.id, curta(s.ini), textoSeries(x.series, x.equip) + (x.nota ? '. ' + x.nota : '')); }).join('')}</div></div>` : ''}<button class="botao texto perigo" data-a="excluirEx:${e.id}">Excluir exercício</button></div>`;
   },
   editar() {
     const r = rasc;
@@ -282,10 +306,13 @@ const TELAS = {
       <button class="botao texto" data-a="addEx">${svg(I.mais, 22, 2.6)}Adicionar exercício</button>${r.novo ? '' : '<button class="botao texto perigo" data-a="excluirTreino">Excluir treino</button>'}</div>
       <div class="pe"><button class="botao acao" data-a="salvarEdicao">Salvar</button></div>`;
   },
+  // Pelo menu: todos os exercícios cadastrados. Com t.pegar: escolher um ou mais para o treino que está sendo montado.
   exercicios(t) {
-    const l = Object.values(D.exercicios).filter((e) => !t.pegar || !rasc.ex.includes(e.id)).sort((a, b) => MUSCULOS.indexOf(a.musculo) - MUSCULOS.indexOf(b.musculo) || a.nome.localeCompare(b.nome, 'pt'));
-    return topo(t.pegar ? 'Montar treino' : 'Meus treinos') + `<div class="tela" style="gap:14px"><h1>${t.pegar ? 'Adicionar exercício' : 'Meus exercícios'}</h1><button class="botao vazado" data-a="novoEx">${svg(I.mais, 22, 2.6)}Novo exercício</button>
-      ${MUSCULOS.map((m) => { const g = l.filter((e) => e.musculo === m); return g.length ? `<div class="bloco" style="gap:8px"><h2>${m}</h2><div class="cartao">${g.map((e) => `<button class="linha fotoex" data-a="${t.pegar ? 'pegar' : 'ir:verEx'}:${e.id}">${mini(e.foto) || `<span class="mini semfoto">${svg(I[e.equip], 28, 1.8)}</span>`}<span>${h(e.nome)}<small>${plano(e)}</small></span>${svg(t.pegar ? I.mais : I.seta)}</button>`).join('')}</div></div>` : ''; }).join('')}</div>`;
+    const n = Object.keys(D.exercicios).length, sel = (t.sel || []).length;
+    const busca = n > 5 ? `<label class="campo"><input data-c="buscaEx" type="search" value="${h(t.q || '')}" placeholder="Buscar, ex.: remada" aria-label="Buscar exercício cadastrado" autocomplete="off" enterkeyhint="search"></label>` : '';
+    return t.pegar
+      ? topo('Montar treino') + `<div class="tela" style="gap:14px"><div class="bloco" style="gap:4px"><h1>Escolher exercícios</h1><span class="sub">Toque em um ou mais</span></div>${busca}<div class="bloco" id="listaEx">${listaEx()}</div></div>${sel ? `<div class="pe"><button class="botao amarelo" data-a="addSel">Adicionar ${plural(sel, 'exercício', 'exercícios')}</button></div>` : ''}`
+      : barra('Exercícios', '', `<button class="noTopo" data-a="ir:imagens">${svg(I.foto, 21, 2)}Imagens</button>`) + `<div class="tela" style="gap:14px"><button class="botao vazado" data-a="novoEx">${svg(I.mais, 22, 2.6)}Cadastrar novo exercício</button>${busca}<div class="bloco" id="listaEx">${listaEx()}</div></div>`;
   },
   exercicio() {
     const r = rascEx;
@@ -297,6 +324,11 @@ const TELAS = {
       ${r.lista ? `<div class="cartao">${r.lista.map((s, i) => `<button class="linha sr" data-a="folhaSr:${i}"><i class="c">${i + 1}</i><span>${TIPOS[s.tipo]}<small>${descDe(s.descanso) === null ? 'Descanso livre' : s.descanso ? 'Descanso ' + mmss(s.descanso) : 'Sem descanso'}</small></span><b class="c">${repsTxt(s)}${s.reps ? ' reps' : ''}</b>${svg(I.seta)}</button>`).join('')}</div>${r.lista.length < 20 ? `<button class="botao texto" data-a="maisSr">${svg(I.mais, 22, 2.6)}Adicionar série</button>` : ''}` : `<div class="cartao">${conta2('Séries', 'fs', r.series)}${interruptor('livre', !r.reps && !r.repsMax, 'Repetições livres', 'Sem meta, no feeling')}${!r.reps && !r.repsMax ? '' : `<div class="linha"><span>Repetições<small>Ex.: 8-12 ou só 10</small></span><span class="faixa"><input data-c="repsDe" inputmode="numeric" autocomplete="off" maxlength="3" aria-label="Repetições, de" value="${r.reps ?? ''}"><b>-</b><input data-c="repsAte" inputmode="numeric" autocomplete="off" maxlength="3" aria-label="Repetições, até" value="${r.repsMax ?? ''}"></span></div>`}${chaveDescanso('livreDesc', r.descanso)}${descDe(r.descanso) === null ? '' : conta2('Descanso', 'fd', mmss(r.descanso))}</div>`}</div>
       <label class="campo">Observação<textarea data-c="obs" rows="1" placeholder="Ex.: banco na altura 4" enterkeyhint="done">${h(r.obs)}</textarea></label>${r.id ? '<button class="botao texto perigo" data-a="excluirEx">Excluir exercício</button>' : ''}</div>
       <div class="pe"><button class="botao acao" data-a="salvarEx">Salvar exercício</button></div>`;
+  },
+  imagens(t) {
+    const m = t.m || MUSCULOS[0];
+    return topo('Exercícios') + `<div class="tela" style="gap:14px"><h1>Imagens</h1>${opcoes(2, [`Prontas (${CATALOGO.length})`, `Minhas (${minhasFotos().length})`], (_, i) => i === (t.aba || 0), 'abaImagens')}
+      ${t.aba ? '' : `<label class="campo"><input data-c="buscaIm" type="search" value="${h(t.q || '')}" placeholder="Buscar, ex.: remada" aria-label="Buscar imagem" autocomplete="off" enterkeyhint="search"></label><div class="fichas">${MUSCULOS.map((x, i) => `<button data-a="musculoIm:${i}" aria-pressed="${!t.q && x === m}">${x}</button>`).join('')}</div>`}<div class="galeria" id="gal">${imagensHtml()}</div></div>`;
   },
   galeria(t) {
     return topo('Voltar') + `<div class="tela" style="gap:14px"><h1>Escolher imagem</h1><label class="campo"><input data-c="busca" type="search" value="${h(t.q || '')}" placeholder="Buscar, ex.: remada" aria-label="Buscar exercício" autocomplete="off" enterkeyhint="search"></label>
@@ -501,8 +533,14 @@ const ACOES = {
   dia(i) { i = +i; rasc.dias = rasc.dias.includes(i) ? rasc.dias.filter((d) => d !== i) : [...rasc.dias, i]; desenhar(); },
   mover(i, d) { i = +i; const j = i + +d, l = rasc.ex; if (j >= 0 && j < l.length) { [l[i], l[j]] = [l[j], l[i]]; desenhar(); } },
   tirar(i) { rasc.ex.splice(+i, 1); desenhar(); },
-  addEx() { if (Object.values(D.exercicios).some((e) => !rasc.ex.includes(e.id))) ir('exercicios', { pegar: true }); else { novoEx(); tela.pegar = true; } },
-  pegar(id) { rasc.ex.push(id); voltar(); },
+  addEx() {
+    const n = Object.keys(D.exercicios).filter((id) => !rasc.ex.includes(id)).length; if (!n) return ACOES.cadastrarNoTreino();
+    folha(`<h2>Adicionar exercício</h2><div class="cartao">${linha('escolherEx', 'Escolher já cadastrado', plural(n, 'exercício disponível', 'exercícios disponíveis'))}${linha('cadastrarNoTreino', 'Cadastrar um novo', 'Também fica salvo em Exercícios')}</div><button class="botao texto" data-a="fecha">Cancelar</button>`);
+  },
+  escolherEx() { fechar(); ir('exercicios', { pegar: true, sel: [] }); },
+  cadastrarNoTreino() { if (!$('#folha').hidden) fechar(); novoEx(); tela.pegar = true; },
+  pegar(id) { const s = tela.sel, n = s.length; tela.sel = s.includes(id) ? s.filter((i) => i !== id) : [...s, id]; desenhar(); if (!n) $('#app .pe').classList.add('surge'); },
+  addSel() { const n = tela.sel.length; rasc.ex.push(...tela.sel); voltar(); avisar(n === 1 ? 'Exercício adicionado' : n + ' exercícios adicionados'); },
   salvarEdicao() {
     const r = rasc; r.nome = r.nome.trim(); if (!r.nome) { avisar('Dê um nome ao treino'); return $('[data-c=nomeTreino]').focus(); }
     const t = { id: r.id, nome: r.nome, dias: [...r.dias].sort((a, b) => a - b), ex: r.ex, ...(limpaLetra(r.letra || '') ? { letra: limpaLetra(r.letra) } : {}) }, i = D.treinos.findIndex((x) => x.id === r.id);
@@ -511,7 +549,7 @@ const ACOES = {
     gravar(false); voltar(); avisar(igual ? `Salvo. ${igual.nome} também usa a letra ${t.letra}` : t.ex.length ? 'Treino salvo' : 'Salvo, mas ainda sem exercícios');
   },
   excluirTreino() { confirmar('Excluir treino?', 'O histórico dos treinos já feitos continua.', 'Excluir', () => { D.treinos = D.treinos.filter((t) => t.id !== rasc.id); gravar(false); while (pilha.length && pilha[pilha.length - 1].n === 'ver') pilha.pop(); voltar(); }); },
-  novoEx: () => { const pegar = tela.pegar; novoEx(); tela.pegar = pegar; },
+  novoEx: () => { const pegar = tela.pegar; if (pegar && tela.sel) { rasc.ex.push(...tela.sel); tela.sel = []; } novoEx(); tela.pegar = pegar; },
   editarEx(id) { rascEx = structuredClone(D.exercicios[id]); ir('exercicio'); },
   musculo(i) { rascEx.musculo = MUSCULOS[i]; desenhar(); }, equip(i) { rascEx.equip = EQUIP[i]; desenhar(); },
   modoSeries(i) { const r = rascEx; if (+i && !r.lista) { Object.assign(r, faixa(r.reps, r.repsMax)); r.lista = r.guardada || seriesDe(r); r.series = r.lista.length; } else if (!+i && r.lista) { r.guardada = r.lista; delete r.lista; } desenhar(); },
@@ -532,6 +570,14 @@ const ACOES = {
   copiarSr() { const l = rascEx.lista; l.splice(srEd + 1, 0, { ...l[srEd] }); fechar(); avisar('Série duplicada'); },
   moverSr(d) { const l = rascEx.lista, i = srEd, j = i + +d; if (j < 0 || j >= l.length) return; [l[i], l[j]] = [l[j], l[i]]; srEd = j; folhaSr(); },
   tirarSr() { rascEx.lista.splice(srEd, 1); fechar(); },
+  abaImagens(i) { tela.aba = +i; desenhar(); $('.tela').scrollTop = 0; $('#gal').classList.add('entraGal'); },
+  musculoIm(i) { tela.m = MUSCULOS[i]; tela.q = ''; const s = $('.fichas').scrollLeft; desenhar(); $('.fichas').scrollLeft = s; $('#gal').classList.add('entraGal'); },
+  verImagem(t, id) {
+    const f = t + ':' + id, c = CATALOGO.find((x) => x.foto === f), uso = usoDaFoto(f).map((e) => e.nome), minha = t === 'm';
+    folha(`<h2>${h(c ? c.nome : uso.join(', '))}</h2><div class="grande">${mini(f, true)}</div><p class="sub">${uso.length ? 'Está em: ' + h(uso.join(', ')) : 'Nenhum exercício seu usa esta imagem.'}</p>${minha ? `<button class="botao acao" data-a="trocarMinha:${id}">Trocar por outra foto</button><button class="botao texto perigo" data-a="excluirMinha:${id}">Excluir foto</button><button class="botao texto" data-a="fecha">Fechar</button>` : '<button class="botao acao" data-a="fecha">Fechar</button>'}`);
+  },
+  trocarMinha(id) { fechar(); alvoFoto = 'm:' + id; $('#camera').value = ''; $('#camera').click(); },
+  excluirMinha(id) { confirmar('Excluir foto?', `${usoDaFoto('m:' + id).map((e) => e.nome).join(', ')} fica sem imagem. O exercício e o histórico continuam.`, 'Excluir', () => { usoDaFoto('m:' + id).forEach((e) => { e.foto = ''; }); delete FOTOS[id]; gravar(); noBanco((s) => s.delete(id)).catch(() => {}); avisar('Foto excluída'); }); },
   folhaFoto() { folha(`<h2>Imagem do exercício</h2><div class="cartao">${linha('abrirGaleria', 'Escolher uma pronta', CATALOGO.length + ' exercícios')}${linha('minhaFoto', 'Usar uma foto minha', 'Tirar na hora ou pegar do celular')}</div>${fotoAtual() ? '<button class="botao texto perigo" data-a="semFoto">Tirar a imagem</button>' : ''}<button class="botao texto" data-a="fecha">Cancelar</button>`); },
   abrirGaleria() { fechar(); ir('galeria', { m: rascEx.musculo, q: '' }); }, musculoFoto(i) { tela.m = MUSCULOS[i]; tela.q = ''; const s = $('.fichas').scrollLeft; desenhar(); $('.fichas').scrollLeft = s; },
   usarFoto(i) { const c = CATALOGO[i], r = rascEx; r.foto = c.foto; if (!r.nome.trim()) Object.assign(r, { nome: c.nome, musculo: c.musculo, equip: c.equip }); voltar(); },
@@ -546,9 +592,20 @@ const ACOES = {
     if (novo && pegar) { rasc.ex.push(r.id); while (pilha.length && tela.n !== 'editar') tela = pilha.pop(); desenhar('volta'); } else voltar();
     avisar('Exercício salvo');
   },
-  excluirEx() {
-    if (D.atual && D.atual.ex.some((x) => x.exId === rascEx.id)) return avisar('Termine o treino de agora antes de excluir');
-    confirmar('Excluir exercício?', 'Ele sai de todos os treinos. O histórico continua.', 'Excluir', () => { const id = rascEx.id; delete D.exercicios[id]; D.treinos.forEach((t) => { t.ex = t.ex.filter((i) => i !== id); }); if (rasc) rasc.ex = rasc.ex.filter((i) => i !== id); gravar(false); pilha = pilha.filter((t) => t.n !== 'verEx' || t.id !== id); voltar(); });
+  // Pela lista, pelos detalhes ou pela edição do exercício
+  excluirEx(id = rascEx.id) {
+    if (D.atual && D.atual.ex.some((x) => x.exId === id)) return avisar('Termine o treino de agora antes de excluir');
+    const e = D.exercicios[id], em = treinosDe(id).map((t) => t.nome);
+    confirmar('Excluir exercício?', `${e.nome}. ${em.length ? `Ele sai ${em.length > 1 ? 'dos treinos' : 'do treino'} ${em.join(', ').replace(/, ([^,]*)$/, ' e $1')}.` : 'Ele não está em nenhum treino.'} O histórico continua.`, 'Excluir', async () => {
+      const linha = tela.n === 'exercicios' && $(`[data-a="excluirEx:${id}"]`);
+      delete D.exercicios[id]; D.treinos.forEach((t) => { t.ex = t.ex.filter((i) => i !== id); }); if (rasc) rasc.ex = rasc.ex.filter((i) => i !== id); gravar(false);
+      if (linha) {
+        const l = linha.parentElement; l.style.pointerEvents = 'none';
+        if (!semAnim.matches) { l.style.overflow = 'hidden'; l.style.minHeight = 0; await l.animate([{ height: l.offsetHeight + 'px', opacity: 1, transform: 'none' }, { opacity: 0, offset: .5 }, { height: 0, opacity: 0, transform: 'translateX(-40px)' }], { duration: 300, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).finished; }
+        if (tela.n === 'exercicios') desenhar();
+      } else { pilha = pilha.filter((t) => t.n !== 'verEx' || t.id !== id); if (tela.n === 'exercicio' && tela.pegar === undefined && !pilha.length) raiz('exercicios'); else voltar(); }
+      avisar('Exercício excluído');
+    });
   },
   tudo() { tela.tudo = true; desenhar(); },
   excluirSessao(id) { confirmar('Excluir do histórico?', 'Este treino deixa de contar na evolução.', 'Excluir', () => { D.sessoes = D.sessoes.filter((s) => s.id !== id); gravar(false); pilha = pilha.filter((t) => t.n !== 'sessao' || t.id !== id); voltar(); }); },
@@ -636,6 +693,8 @@ document.addEventListener('input', (ev) => {
   else if (c === 'nomeEx') { rascEx.nome = v; crescer(); sugerir(v); if (rascEx.foto === undefined) { const n = blocoFoto(), q = $('#fotoex'); if (q.dataset.f !== fotoAtual()) { q.dataset.f = fotoAtual(); q.innerHTML = n; } } }
   else if (c === 'repsDe') rascEx.reps = v; else if (c === 'repsAte') rascEx.repsMax = v;
   else if (c === 'srDe') rascEx.lista[srEd].reps = v; else if (c === 'srAte') rascEx.lista[srEd].repsMax = v;
+  else if (c === 'buscaEx') { tela.q = v; $('#listaEx').innerHTML = listaEx(); }
+  else if (c === 'buscaIm') { tela.q = v; $('#gal').innerHTML = imagensHtml(); document.querySelectorAll('.fichas button').forEach((b, i) => b.setAttribute('aria-pressed', !v && MUSCULOS[i] === (tela.m || MUSCULOS[0]))); }
   else if (c === 'busca') { tela.q = v; $('#gal').innerHTML = galeriaHtml(); document.querySelectorAll('.fichas button').forEach((b, i) => b.setAttribute('aria-pressed', !v && MUSCULOS[i] === tela.m)); }
   else if (c[0] === 'p' && c in PERFIL) { PERFIL[c](D.perfil, v); salvar(); }
   else {
@@ -741,8 +800,13 @@ $('#camera').addEventListener('change', (ev) => {
       const id = novoId(); FOTOS[id] = c.toDataURL('image/jpeg', .82); D.perfil.foto = 'm:' + id; gravar(); noBanco((s) => s.put(FOTOS[id], id)).catch(() => avisar('Não consegui guardar a foto')); return;
     }
     const k = Math.min(1, 900 / Math.max(L, H)); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
-    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); if (!rascEx) return;
-    const id = novoId(); FOTOS[id] = c.toDataURL('image/jpeg', .78); rascEx.foto = 'm:' + id; desenhar();
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); if (!rascEx && alvoFoto[0] !== 'm') return;
+    const id = novoId(); FOTOS[id] = c.toDataURL('image/jpeg', .78);
+    if (alvoFoto[0] === 'm') { // troca pela área de imagens: vale para todo exercício que usava a antiga
+      const velha = alvoFoto.slice(2); usoDaFoto(alvoFoto).forEach((e) => { e.foto = 'm:' + id; }); gravar(); avisar('Foto trocada');
+      noBanco((s) => s.put(FOTOS[id], id)).then(() => { delete FOTOS[velha]; return noBanco((s) => s.delete(velha)); }).catch(() => avisar('Não consegui guardar a foto')); return;
+    }
+    rascEx.foto = 'm:' + id; desenhar();
   };
   im.onerror = () => { URL.revokeObjectURL(u); avisar('Não consegui abrir essa foto'); }; im.src = u;
 });
