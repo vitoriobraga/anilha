@@ -236,12 +236,14 @@ const TELAS = {
     const doDia = (i) => { const a = new Date(seg); a.setDate(a.getDate() + i); const b = new Date(a); b.setDate(b.getDate() + 1); return D.sessoes.filter((s) => s.ini >= a && s.ini < b); };
     const previsto = (i) => D.treinos.findIndex((t) => t.ex.length && t.dias.includes(i));
     const feitosHoje = doDia(dow), hj = D.treinos.filter((t) => t.ex.length && t.dias.includes(dow) && !feitosHoje.some((s) => s.treinoId === t.id))[0];
+    // Dia escolhido na faixa da semana (fora desta semana, volta a valer hoje)
+    const dataDe = (i) => { const a = new Date(seg); a.setDate(a.getDate() + i); return a; }, achou = DIAS.findIndex((_, i) => +dataDe(i) === tela.dia), sel = achou < 0 ? dow : achou;
     let prox = null; for (let k = 1; k <= 7 && !prox; k++) { const p = previsto((dow + k) % 7); if (p >= 0) prox = { t: D.treinos[p], k }; }
     const semana = DIAS.map((d, i) => {
       const s = doDia(i), p = previsto(i), l = s.length ? s[s.length - 1].letra || '✓' : p >= 0 ? h(letras()[D.treinos[p].id]) : '–';
       const c = i === dow ? 'hoje' : s.length ? 'feito' : p >= 0 && i > dow ? 'falta' : ''; // hoje é sempre amarelo
-      return `<div${i === dow ? ' class="dia" aria-current="date"' : ''}>${d}<span class="bola c ${c}" aria-label="${s.length ? 'treinou' : p >= 0 ? 'treino ' + l : 'sem treino'}">${h(l)}</span></div>`;
-    }).join('');
+      return `<button data-a="verDia:${i}" aria-pressed="${i === sel}"${i === dow ? ' class="dia" aria-current="date"' : ''} aria-label="${longa(dataDe(i))}, ${s.length ? 'treinou' : p >= 0 ? 'treino ' + h(l) : 'sem treino'}">${d}<span class="bola c ${c}">${h(l)}</span></button>`;
+    }).join('') + `<i class="marcaDia" style="left:${(sel + .5) / 7 * 100}%"></i>`;
     const desenho = `<div class="pecas" style="height:56px;gap:3px" aria-hidden="true"><i style="width:22px;height:8px;background:#8C95A1"></i><i style="width:5px;height:20px;background:#8C95A1"></i><i style="width:13px;height:56px;background:#2F78D0"></i><i style="width:10px;height:42px;background:#24A35A"></i><i style="width:7px;height:28px;background:#F4F5F7"></i><i style="width:16px;height:8px;background:#8C95A1"></i></div>`;
     let titulo, miolo;
     if (A) {
@@ -262,12 +264,13 @@ const TELAS = {
     // Treinos já feitos hoje: tocar abre os detalhes
     const feitos = feitosHoje.map((s) => `<button class="forte feitoHoje" data-a="ir:sessao:${s.id}"><span class="cabeca"><span><span class="sub">Bom trabalho hoje</span><strong>${h(s.nome)}</strong></span><span class="letrao">${h(s.letra || '✓')}</span></span><span class="tres"><span><b>${minutos(s)}</b>min</span><span><b>${s.ex.length}</b>${s.ex.length === 1 ? 'exercício' : 'exercícios'}</span><span><b>${totSeries(s)}</b>${totSeries(s) === 1 ? 'série' : 'séries'}</span></span><span class="verMais">Ver treino${svg(I.seta, 18, 2.4)}</span></button>`).join('');
     miolo = A || hj ? miolo + feitos : feitos + miolo;
-    const lembra = D.sessoes.length >= 3 && Date.now() - (D.ajustes.backup || D.sessoes[0].ini) > 14 * 864e5;
-    return `${barra('', longa(agora))}<div class="tela"><h1>${h(titulo)}</h1>
+    if (sel !== dow) { const o = outroDia(sel, dow, dataDe(sel), doDia(sel)); titulo = o[0]; miolo = o[1]; }
+    const lembra = sel === dow && D.sessoes.length >= 3 && Date.now() - (D.ajustes.backup || D.sessoes[0].ini) > 14 * 864e5;
+    return `${barra('', longa(dataDe(sel)))}<div class="tela"><h1>${h(titulo)}</h1>
       ${novaVersao ? '<div class="novidade"><span>Tem uma versão nova do Anilha</span><button data-a="atualizar">Atualizar</button></div>' : ''}
       ${dadosRuins ? '<div class="novidade"><span>Não consegui ler os treinos salvos. Se tiver um backup, restaure em Ajustes.</span></div>' : ''}
       <div class="semana">${semana}</div>${miolo}
-      ${!A && D.treinos.some((t) => t.ex.length) ? `<div class="cartao">${linha('ir:escolher', hj ? 'Fazer outro treino' : 'Treinar mesmo assim')}</div>` : ''}
+      ${sel !== dow ? '<button class="botao texto" data-a="verDia:' + dow + '">Voltar para hoje</button>' : !A && D.treinos.some((t) => t.ex.length) ? `<div class="cartao">${linha('ir:escolher', hj ? 'Fazer outro treino' : 'Treinar mesmo assim')}</div>` : ''}
       ${lembra ? '<div class="novidade"><span>Faz tempo que você não salva um backup</span><button data-a="backup">Salvar</button></div>' : ''}</div>`;
   },
   escolher() {
@@ -451,6 +454,19 @@ function duracao(t, ex) {
   const p = D.sessoes.filter((s) => s.treinoId === t.id).slice(-3); if (p.length) return Math.max(1, Math.round(p.reduce((x, s) => x + s.fim - s.ini, 0) / p.length / 6e4));
   return Math.max(5, Math.round(ex.reduce((x, e) => x + seriesDe(e).reduce((y, s) => y + 45 + (s.descanso ?? 60), 0) + 60, 0) / 300) * 5);
 }
+// Tela Hoje com outro dia da semana escolhido: o que foi feito nele, ou o que está marcado
+function outroDia(i, dow, data, sess) {
+  const passou = i < dow, k = Math.abs(i - dow), quando = k === 1 ? (passou ? 'Ontem' : 'Amanhã') : passou ? `Há ${k} dias` : `Daqui a ${k} dias`;
+  const marcados = D.treinos.filter((t) => t.ex.length && t.dias.includes(i) && !sess.some((s) => s.treinoId === t.id));
+  const cab = (letra, nome, sub) => `<span class="cabeca"><span><span class="sub">${sub}</span><strong>${h(nome)}</strong></span><span class="letrao">${h(letra)}</span></span>`;
+  const feitos = sess.map((s) => `<div class="forte feitoHoje">${cab(s.letra || '✓', s.nome, quando + ', treino feito')}<span class="tres"><span><b>${minutos(s)}</b>min</span><span><b>${s.ex.length}</b>${s.ex.length === 1 ? 'exercício' : 'exercícios'}</span><span><b>${totSeries(s)}</b>${totSeries(s) === 1 ? 'série' : 'séries'}</span></span>
+    <div class="exHoje">${s.ex.map((e) => `<div><span>${h(e.nome)}</span><b>${plural(e.series.length, 'série', 'séries')}${maior(e.series) ? `<small>até ${num(maior(e.series))} kg</small>` : ''}</b></div>`).join('')}</div><button class="verMais" data-a="ir:sessao:${s.id}">Ver treino completo${svg(I.seta, 18, 2.4)}</button></div>`).join('');
+  // Dia que passou e já tem treino feito: não cobra o que ficou marcado
+  const plano = passou && sess.length ? '' : marcados.map((t) => { const ex = t.ex.map((q) => exT(t, q)); return `<div class="forte feitoHoje">${cab(letras()[t.id], t.nome, passou ? quando + ', sem registro de treino' : quando)}<span class="sub">${plural(ex.length, 'exercício', 'exercícios')}, cerca de ${duracao(t, ex)} min</span>
+    <div class="exHoje">${ex.map((e) => `<div><span>${h(e.nome)}</span><b>${metaCurta(e)}${cargaDe(e) ? `<small>${num(cargaDe(e))} kg</small>` : ''}</b></div>`).join('')}</div>${D.atual ? '' : `<button class="botao claro" data-a="comecar:${t.id}">Fazer este treino hoje</button>`}</div>`; }).join('');
+  if (feitos || plano) return [feitos ? 'Treino feito' : passou ? 'Treino não feito' : 'Treino marcado', feitos + plano];
+  return [passou ? 'Sem treino' : 'Dia de descanso', `<div class="vazio"><h2>${passou ? 'Nenhum treino nesse dia' : 'Nenhum treino marcado'}</h2><p class="sub">${passou ? `${quando} você não registrou treino, e ${DIAS_L[i]} também não tem treino marcado.` : `${quando} não tem treino. Para marcar, edite um treino e escolha ${DIAS_L[i]}.`}</p></div>`];
+}
 function cartaoTreino(t, i, a) {
   const u = D.sessoes.filter((s) => s.treinoId === t.id).pop();
   return `<button class="treino" data-a="${a}:${t.id}"><span class="r">${h(letras()[t.id])}</span><span><strong>${h(t.nome)}</strong><span class="sub">${nomesDias(t.dias)}${u ? '<br>Último em ' + curta(u.ini) : ''}</span></span><span class="qtd"><b>${t.ex.length}</b>${t.ex.length === 1 ? 'exercício' : 'exercícios'}</span>${svg(I.seta)}</button>`;
@@ -526,7 +542,14 @@ function comecar(id) {
 const ACOES = {
   raiz: (n) => raiz(n), ir: (n, id) => ir(n, { id }), voltar, fecha: fechar, sumirAviso, confirma() { const f = aoConfirmar; fechar(); f && f(); },
   continuar: () => ir('treino'),
-  comecar(id) { if (D.atual) return ir('treino'); comecar(id); },
+  comecar(id) { if (tela.n === 'hoje') delete tela.dia; if (D.atual) return ir('treino'); comecar(id); },
+  // Troca o dia na tela Hoje: a marca corre até ele e o conteúdo entra do lado de onde o dia vem
+  verDia(i) {
+    i = +i; const m = $('.marcaDia'), de = m.offsetLeft, antes = [...document.querySelectorAll('.semana button')].findIndex((b) => b.ariaPressed === 'true' || b.getAttribute('aria-pressed') === 'true'); if (i === antes) return;
+    const a = inicioSemana(Date.now()); a.setDate(a.getDate() + i); tela.dia = +a; desenhar(); const foco = document.querySelectorAll('.semana button')[i]; foco.focus({ preventScroll: true }); if (semAnim.matches) return;
+    const n = $('.marcaDia'), o = { duration: 340, easing: 'cubic-bezier(.2,.8,.2,1)' }, lado = i > antes ? 26 : -26; n.animate([{ transform: `translateX(calc(-50% + ${de - n.offsetLeft}px))` }, { transform: 'translateX(-50%)' }], o);
+    document.querySelectorAll('.tela>h1,.semana~*').forEach((e, k) => e.animate([{ opacity: 0, transform: `translateX(${lado}px)` }, { opacity: 1, transform: 'none' }], { ...o, delay: Math.min(k, 3) * 35, fill: 'backwards' }));
+  },
   exercicio(i) { D.atual.i = +i; salvar(); ir('exec'); },
   verRef(i) { if (refAqui === !!+i) return; refAqui = !!+i; desenhar(); $('.compara').classList.add(refAqui ? 'refAqui' : 'refUlt'); }, verNoTreino(t, id) { ir('verEx', { id, t }); },
   extra() { tela.extra = true; desenhar(); },
