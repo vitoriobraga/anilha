@@ -1,5 +1,5 @@
 // Dados do Anilha: tudo fica só no aparelho (localStorage).
-const VERSAO = '1.14.0';
+const VERSAO = '1.14.1';
 const CHAVE = 'anilha';
 const VAZIO = () => ({ v: 1, ajustes: { tema: 'escuro', som: true, tela: true, backup: null }, perfil: { nome: '', nasc: '', peso: null, altura: null, foto: '' }, exercicios: {}, pesos: [], treinos: [], sessoes: [], atual: null });
 const MUSCULOS = ['Peito', 'Costas', 'Ombros', 'Bíceps', 'Tríceps', 'Pernas', 'Glúteos', 'Abdome'];
@@ -70,7 +70,7 @@ function arrumar(x) {
   const d = VAZIO(), a = x.ajustes || {};
   d.ajustes = { tema: a.tema === 'claro' ? 'claro' : 'escuro', som: a.som !== false, tela: a.tela !== false, backup: a.backup ? n(a.backup, null) : null, ...(a.descLivre === true ? { descLivre: true } : {}), ...(+a.descOutro > 0 && +a.descOutro < 6000 ? { descOutro: Math.round(+a.descOutro) } : {}), ...(a.semAbertura === true ? { semAbertura: true } : {}) };
   const p = x.perfil || {}, medida = (v, a, b) => (+v >= a && +v <= b ? +v : null);
-  d.perfil = { nome: t(p.nome), nasc: idade(p.nasc) === null ? '' : p.nasc, peso: medida(p.peso, 20, 400), altura: medida(p.altura, 80, 250), foto: /^m:\w+$/.test(p.foto) ? p.foto : '' };
+  d.perfil = { nome: t(p.nome), nasc: idade(p.nasc) === null ? '' : p.nasc, peso: medida(p.peso, 20, 400), altura: medida(p.altura, 80, 250), foto: /^m:\w+$/.test(p.foto) ? p.foto : '', ...(Array.isArray(p.corte) && p.corte.length === 3 && p.corte.every((v) => Number.isFinite(v)) ? { corte: p.corte } : {}) };
   const desc = (v) => (v === null ? null : n(v, 60)); // null = descanso livre, escolhido na hora
   const cada = (l) => (Array.isArray(l) ? l.filter(Boolean).slice(0, 20).map((s) => { return { tipo: Object.hasOwn(TIPOS, s.tipo) ? s.tipo : 'normal', ...faixa(s.reps, s.repsMax), descanso: desc(s.descanso) }; }) : []);
   for (const [id, e] of Object.entries(x.exercicios)) {

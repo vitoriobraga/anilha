@@ -181,7 +181,9 @@ const mini = (f, mexe) => { const q = quadros(f); return q.length ? `<span class
 document.addEventListener('error', (ev) => { const m = ev.target.closest && ev.target.closest('.mini'); if (m) m.classList.add('sem'); }, true);
 const banco = () => new Promise((ok, no) => { const r = indexedDB.open('anilha-fotos', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 async function noBanco(fn) { const b = await banco(); try { return await new Promise((ok, no) => { const t = b.transaction('f', 'readwrite'), r = fn(t.objectStore('f')); t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => no(t.error); }); } finally { b.close(); } }
-const usadas = () => [D.perfil, ...Object.values(D.exercicios)].filter((e) => (e.foto || '')[0] === 'm').map((e) => e.foto.slice(2));
+// A foto do perfil guarda também a imagem inteira (mesmo id com _i), para reajustar o enquadramento depois
+const inteira = () => (D.perfil.foto ? D.perfil.foto.slice(2) + '_i' : '');
+const usadas = () => [D.perfil, ...Object.values(D.exercicios)].filter((e) => (e.foto || '')[0] === 'm').map((e) => e.foto.slice(2)).concat(inteira() || []);
 async function abrirFotos() {
   try {
     const ks = await noBanco((s) => s.getAllKeys()), vs = await noBanco((s) => s.getAll()), u = usadas();
@@ -640,8 +642,9 @@ const ACOES = {
     const pn = $('#folha>div'); pn.tabIndex = -1; pn.focus({ preventScroll: true });
   },
   vai(n) { fechar(); raiz(n); },
-  fotoPerfil() { if (!D.perfil.foto) return ACOES.fotoMinha(); folha(`<h2>Foto do perfil</h2><button class="botao acao" data-a="fotoMinha">Trocar foto</button><button class="botao texto perigo" data-a="semRosto">Tirar a foto</button><button class="botao texto" data-a="fecha">Cancelar</button>`); },
-  fotoMinha() { fechar(); alvoFoto = 'perfil'; $('#camera').value = ''; $('#camera').click(); }, semRosto() { D.perfil.foto = ''; fechar(); gravar(); },
+  fotoPerfil() { if (!D.perfil.foto) return ACOES.fotoMinha(); folha(`<h2>Foto do perfil</h2>${FOTOS[inteira()] ? '<button class="botao acao" data-a="ajustarRosto">Ajustar enquadramento</button><button class="botao vazado" data-a="fotoMinha">Trocar foto</button>' : '<button class="botao acao" data-a="fotoMinha">Trocar foto</button>'}<button class="botao texto perigo" data-a="semRosto">Tirar a foto</button><button class="botao texto" data-a="fecha">Cancelar</button>`); },
+  fotoMinha() { fechar(); alvoFoto = 'perfil'; $('#camera').value = ''; $('#camera').click(); }, ajustarRosto() { abrirCorte(FOTOS[inteira()], D.perfil.corte); }, usarCorte() { usarCorte(); },
+  semRosto() { D.perfil.foto = ''; delete D.perfil.corte; fechar(); gravar(); },
   folhaSr(i) { srEd = +i; folhaSr(); }, tipoSr(k) { rascEx.lista[srEd].tipo = Object.keys(TIPOS)[k]; folhaSr(); },
   maisSr() { const l = rascEx.lista; l.push({ ...l[l.length - 1] }); rascEx.series = l.length; desenhar(); },
   copiarSr() { const l = rascEx.lista; l.splice(srEd + 1, 0, { ...l[srEd] }); fechar(); avisar('Série duplicada'); },
@@ -866,7 +869,7 @@ $('#arquivo').addEventListener('change', async (ev) => {
   const f = ev.target.files[0]; if (!f) return; let n = null, fts = {}, temPerfil = false;
   const txt = await f.text().catch(() => ''); if (receberTreino(txt)) return;
   try { const x = JSON.parse(txt); n = arrumar(x); temPerfil = !!x.perfil; for (const [k, v] of Object.entries(x.fotos || {})) if (/^\w+$/.test(k) && /^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/.test(v)) fts[k] = v; } catch (e) { /* não é um backup */ }
-  if (n && !temPerfil) { n.perfil = D.perfil; n.pesos = D.pesos; const f = D.perfil.foto.slice(2); if (FOTOS[f]) fts[f] = FOTOS[f]; }
+  if (n && !temPerfil) { n.perfil = D.perfil; n.pesos = D.pesos; for (const f of [D.perfil.foto.slice(2), inteira()]) if (FOTOS[f]) fts[f] = FOTOS[f]; }
   if (alvoArquivo === 'treino') return avisar(n ? 'Esse arquivo é um backup. Use Ajustes, Restaurar backup' : 'Esse arquivo não é um treino do Anilha');
   if (!n) return avisar('Esse arquivo não é um backup do Anilha');
   confirmar('Restaurar este backup?', `Ele tem ${plural(n.treinos.length, 'treino montado', 'treinos montados')} e ${plural(n.sessoes.length, 'treino feito', 'treinos feitos')}. O que está no app agora será trocado por ele.`, 'Restaurar', () => {
@@ -874,17 +877,59 @@ $('#arquivo').addEventListener('change', async (ev) => {
     noBanco((s) => { for (const k in fts) s.put(fts[k], k); }).catch(() => avisar('Não consegui guardar as fotos do backup'));
   }, false);
 });
+// ---------- enquadrar a foto do perfil ----------
+// x e y = ponto da foto que fica no meio do círculo; z = zoom (1 = o lado menor da foto enche o círculo)
+let corte = null;
+const ZOOM = 5;
+function abrirCorte(url, pos) {
+  const im = new Image(); im.onerror = () => avisar('Não consegui abrir essa foto');
+  im.onload = () => {
+    const L = im.naturalWidth, H = im.naturalHeight, [x, y, z] = pos || [.5, .5, 1];
+    folha(`<h2>Ajustar a foto</h2><p class="sub">Arraste para posicionar e use dois dedos para aproximar.</p><div class="corte"><img alt="Sua foto" draggable="false"></div>
+      <label class="zoom">${svg(I.menos, 22, 2.4)}<input type="range" min="0" max="100" step="any" aria-label="Zoom da foto">${svg(I.mais, 22, 2.4)}</label>
+      <button class="botao acao" data-a="usarCorte">Usar esta foto</button><button class="botao texto" data-a="fecha">Cancelar</button>`);
+    const el = $('.corte'), i = el.firstElementChild, r = $('.zoom input'); i.src = url; i.style.width = L + 'px'; i.style.height = H + 'px';
+    corte = { url, im, L, H, el, i, r, x: x * L, y: y * H, z: Math.max(1, Math.min(ZOOM, z)), d: new Map() }; pintarCorte();
+    r.addEventListener('input', () => { corte.z = ZOOM ** (r.value / 100); prenderCorte(); pintarCorte(); });
+    el.addEventListener('pointerdown', (ev) => { ev.preventDefault(); if (corte.d.size > 1) return; try { el.setPointerCapture(ev.pointerId); } catch (e) { /* segue sem */ } corte.d.set(ev.pointerId, [ev.clientX, ev.clientY]); el.classList.add('mexendo'); });
+    el.addEventListener('pointermove', moverCorte);
+    for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(t, (ev) => { if (!corte.d.delete(ev.pointerId) || corte.d.size) return; el.classList.remove('mexendo'); corte.z = Math.max(1, Math.min(ZOOM, corte.z)); prenderCorte(); pintarCorte(); });
+    el.addEventListener('gesturestart', (ev) => ev.preventDefault());
+  };
+  im.src = url;
+}
+const escalaCorte = () => corte.el.clientWidth / Math.min(corte.L, corte.H) * Math.max(.8, corte.z);
+// A foto sempre cobre o círculo inteiro
+const limite = (v, tam, meio) => (meio * 2 >= tam ? tam / 2 : Math.max(meio, Math.min(tam - meio, v)));
+function prenderCorte() { const c = corte, m = c.el.clientWidth / 2 / escalaCorte(); c.x = limite(c.x, c.L, m); c.y = limite(c.y, c.H, m); }
+function pintarCorte() {
+  const c = corte, S = c.el.clientWidth, e = escalaCorte(), m = S / 2 / e, mola = (v, t) => { const p = limite(v, t, m); return p + (v - p) * .35; }; // passou da borda: resiste e volta ao soltar
+  c.i.style.transform = `translate(${S / 2 - mola(c.x, c.L) * e}px,${S / 2 - mola(c.y, c.H) * e}px) scale(${e})`;
+  const v = Math.max(0, Math.min(100, Math.log(c.z) / Math.log(ZOOM) * 100)); c.r.value = v; c.r.style.setProperty('--v', v + '%');
+}
+function moverCorte(ev) {
+  const c = corte, a = c.d.get(ev.pointerId); if (!a) return; const o = [...c.d].find(([k]) => k !== ev.pointerId), n = [ev.clientX, ev.clientY], e = escalaCorte();
+  if (!o) { c.x -= (n[0] - a[0]) / e; c.y -= (n[1] - a[1]) / e; } else {
+    // Dois dedos: o ponto da foto que estava entre eles continua entre eles
+    const q = o[1], r = c.el.getBoundingClientRect(), meio = (p) => [(p[0] + q[0]) / 2 - r.left - r.width / 2, (p[1] + q[1]) / 2 - r.top - r.height / 2], dist = (p) => Math.max(20, Math.hypot(p[0] - q[0], p[1] - q[1])), m0 = meio(a), m1 = meio(n);
+    const px = c.x + m0[0] / e, py = c.y + m0[1] / e; c.z = Math.max(.85, Math.min(ZOOM, c.z * dist(n) / dist(a))); const e2 = escalaCorte(); c.x = px - m1[0] / e2; c.y = py - m1[1] / e2;
+  }
+  c.d.set(ev.pointerId, n); pintarCorte();
+}
+function usarCorte() {
+  const c = corte; c.z = Math.max(1, Math.min(ZOOM, c.z)); prenderCorte(); const lado = Math.min(c.L, c.H) / c.z, t = document.createElement('canvas'); t.width = t.height = 480;
+  const g = t.getContext('2d'); g.imageSmoothingQuality = 'high'; g.fillStyle = '#fff'; g.fillRect(0, 0, 480, 480); g.drawImage(c.im, c.x - lado / 2, c.y - lado / 2, lado, lado, 0, 0, 480, 480);
+  const id = novoId(); FOTOS[id] = t.toDataURL('image/jpeg', .85); FOTOS[id + '_i'] = c.url; D.perfil.foto = 'm:' + id; D.perfil.corte = [c.x / c.L, c.y / c.H, c.z]; fechar(); gravar();
+  noBanco((s) => { s.put(FOTOS[id + '_i'], id + '_i'); return s.put(FOTOS[id], id); }).catch(() => avisar('Não consegui guardar a foto'));
+  const r = $('.eu .rosto'); if (r && !semAnim.matches) r.animate([{ transform: 'scale(.82)', opacity: .3 }, { transform: 'scale(1.05)', opacity: 1, offset: .65 }, { transform: 'scale(1)' }], { duration: 460, easing: 'cubic-bezier(.2,.8,.2,1)' });
+}
 // Foto da pessoa: diminui antes de guardar, para não pesar no aparelho nem no backup
 $('#camera').addEventListener('change', (ev) => {
   const f = ev.target.files[0]; if (!f) return; const u = URL.createObjectURL(f), im = new Image();
   im.onload = () => {
-    const eu = alvoFoto === 'perfil', L = im.naturalWidth, H = im.naturalHeight, m = Math.min(L, H), c = document.createElement('canvas');
-    if (eu) {
-      c.width = c.height = 480; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 480, 480); g.drawImage(im, (L - m) / 2, (H - m) / 2, m, m, 0, 0, 480, 480); URL.revokeObjectURL(u);
-      const id = novoId(); FOTOS[id] = c.toDataURL('image/jpeg', .82); D.perfil.foto = 'm:' + id; gravar(); noBanco((s) => s.put(FOTOS[id], id)).catch(() => avisar('Não consegui guardar a foto')); return;
-    }
-    const k = Math.min(1, 900 / Math.max(L, H)); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
-    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); if (!rascEx && alvoFoto[0] !== 'm') return;
+    const eu = alvoFoto === 'perfil', L = im.naturalWidth, H = im.naturalHeight, c = document.createElement('canvas');
+    const k = Math.min(1, (eu ? 1280 : 900) / Math.max(L, H)); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); if (eu) return abrirCorte(c.toDataURL('image/jpeg', .85)); if (!rascEx && alvoFoto[0] !== 'm') return;
     const id = novoId(); FOTOS[id] = c.toDataURL('image/jpeg', .78);
     if (alvoFoto[0] === 'm') { // troca pela área de imagens: vale para todo exercício que usava a antiga
       const velha = alvoFoto.slice(2); usoDaFoto(alvoFoto).forEach((e) => { e.foto = 'm:' + id; }); gravar(); avisar('Foto trocada');
