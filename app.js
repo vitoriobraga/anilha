@@ -56,6 +56,8 @@ const MENU = [['hoje', 'Hoje', 'halter'], ['evolucao', 'Evolução', 'sobe'], ['
 const barra = (t, sub, dir = '') => `<div class="topo raiz"><button class="icone${novaVersao ? ' ponto' : ''}" data-a="menu" aria-label="Menu">${svg(I.menu, 26, 2.4)}</button>${sub ? `<span class="sub">${sub}</span>` : `<h1>${h(t)}</h1>`}${dir}</div>`;
 const rosto = () => { const q = quadros(D.perfil.foto); return `<span class="rosto">${q.length ? `<img src="${q[0]}" alt="">` : svg(I.perfil, 30, 1.9)}</span>`; };
 const resumoPerfil = () => { const p = D.perfil, i = idade(p.nasc); return [i === null ? '' : plural(i, 'ano', 'anos'), p.peso ? num(p.peso) + ' kg' : '', p.altura ? metros(p.altura) + ' m' : ''].filter(Boolean).join(', '); };
+// Título da lista de exercícios de um treino, com o total ao lado
+const titExs = (n, mudou) => `<div class="comTotal"><h2>Exercícios</h2><span class="total${mudou ? ' pula' : ''}" aria-label="${plural(n, 'exercício', 'exercícios')} no total">${n}</span></div>`;
 const metros = (cm) => (cm / 100).toFixed(2).replace('.', ',');
 const interruptor = (a, on, t, sub) => `<button class="linha" role="switch" aria-checked="${on}" data-a="${a}"><span>${t}<small>${sub}</small></span><span class="chave"><i></i></span></button>`;
 const topo = (t, dir = '') => `<div class="topo"><button class="volta" data-a="voltar">${svg(I.volta)}<span>${h(t)}</span></button>${dir}</div>`;
@@ -272,8 +274,8 @@ const TELAS = {
     return topo('Hoje') + `<div class="tela"><h1>Qual treino?</h1>${D.treinos.map((t, i) => t.ex.length ? cartaoTreino(t, i, 'comecar') : '').join('')}</div>`;
   },
   treino() {
-    const A = D.atual, tot = A.ex.reduce((x, e) => x + exA(e).series, 0), f = A.ex.reduce((x, e) => x + e.feitas.length, 0), tudo = A.ex.every(pronto);
-    return topo('Hoje', '<span class="relogio" id="relogio" aria-label="Tempo de treino"></span>') + `<div class="tela" style="gap:14px"><div class="bloco" style="gap:4px"><h1>${h(A.nome)}</h1><span class="sub">${f} de ${Math.max(tot, f)} séries feitas. ${tudo ? 'Tudo pronto.' : 'Escolha o exercício.'}</span></div>
+    const A = D.atual, tot = A.ex.reduce((x, e) => x + exA(e).series, 0), f = A.ex.reduce((x, e) => x + e.feitas.length, 0), tudo = A.ex.every(pronto), feitos = A.ex.filter(pronto).length;
+    return topo('Hoje', '<span class="relogio" id="relogio" aria-label="Tempo de treino"></span>') + `<div class="tela" style="gap:14px"><div class="bloco" style="gap:4px"><h1>${h(A.nome)}</h1><span class="sub">${feitos} de ${plural(A.ex.length, 'exercício', 'exercícios')}, ${f} de ${Math.max(tot, f)} séries feitas. ${tudo ? 'Tudo pronto.' : 'Escolha o exercício.'}</span></div>
       <div class="bloco" style="gap:8px">${A.ex.map((x, i) => { const e = exA(x), ok = pronto(x), n = x.feitas.length, m = mini(e.foto); return `<button class="item${m ? ' comfoto' : ''}" data-a="exercicio:${i}"><span class="conta ${ok ? 'ok' : n ? 'meio' : ''}">${ok ? svg(I.ok, 24, 3) : n + '/' + e.series}</span><span><strong>${h(e.nome)}</strong><span class="sub">${ok ? 'Feito: ' + h(textoSeries(x.feitas, e.equip)) : meta(e) + (x.kg ? `, ${num(x.kg)} kg` : '')}</span></span>${m || svg(I.seta)}</button>`; }).join('')}</div></div>
       <div class="pe">${descansoHtml()}<button class="botao ${tudo ? 'amarelo' : 'vazado'}" data-a="terminar">Terminar treino</button></div>`;
   },
@@ -334,7 +336,7 @@ const TELAS = {
   ver(p) {
     const t = treino(p.id), ex = t.ex.map((i) => exT(t, i));
     return topo('Meus treinos', lapis('editar:' + t.id)) + `<div class="tela" style="gap:16px"><div class="tituloLetra"><span class="r">${h(letras()[t.id])}</span><div><h1>${h(t.nome)}</h1><span class="sub">${nomesDias(t.dias)}${ex.length ? `, cerca de ${duracao(t, ex)} min` : ''}</span></div></div>
-      ${ex.length ? `<div class="cartao">${ex.map((e) => `<button class="linha fotoex" data-a="verNoTreino:${t.id}:${e.id}">${mini(e.foto) || `<span class="mini semfoto">${svg(I[e.equip], 28, 1.8)}</span>`}<span>${h(e.nome)}<small>${metaDesc(e)}</small></span>${svg(I.seta)}</button>`).join('')}</div><button class="botao texto" data-a="compartilhar:${t.id}">${svg(I.envia, 20, 2.2)}Compartilhar treino</button>` : '<p class="sub">Nenhum exercício ainda. Toque no lápis para adicionar.</p>'}</div>`;
+      ${ex.length ? `<div class="bloco" style="gap:8px">${titExs(ex.length)}<div class="cartao">${ex.map((e) => `<button class="linha fotoex" data-a="verNoTreino:${t.id}:${e.id}">${mini(e.foto) || `<span class="mini semfoto">${svg(I[e.equip], 28, 1.8)}</span>`}<span>${h(e.nome)}<small>${metaDesc(e)}</small></span>${svg(I.seta)}</button>`).join('')}</div></div><button class="botao texto" data-a="compartilhar:${t.id}">${svg(I.envia, 20, 2.2)}Compartilhar treino</button>` : '<p class="sub">Nenhum exercício ainda. Toque no lápis para adicionar.</p>'}</div>`;
   },
   verEx(p) {
     const e = D.exercicios[p.id], m = mini(e.foto, true), hist = D.sessoes.filter((s) => s.ex.some((x) => x.exId === e.id && x.series.length)).reverse();
@@ -347,11 +349,11 @@ const TELAS = {
   },
   // Mesmo visual da tela de ver, com tudo editável no lugar
   editar() {
-    const r = rasc;
+    const r = rasc, mudou = tela.qtd !== undefined && tela.qtd !== r.ex.length; tela.qtd = r.ex.length;
     return topo('Voltar') + `<div class="tela" style="gap:16px"><div class="tituloLetra edita"><input class="r" data-c="letraTreino" aria-label="Letra do treino" value="${h(r.letra || '')}" placeholder="${h(letraLivre())}" maxlength="2" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><div><textarea data-c="nomeTreino" aria-label="Nome do treino" rows="1" placeholder="Nome do treino" autocomplete="off" enterkeyhint="done">${h(r.nome)}</textarea></div></div>
       <span class="sub" style="margin-top:-6px">Toque na letra ou no nome para mudar. Sem letra, o app escolhe pela ordem da semana.</span>
       <div class="bloco" style="gap:8px"><h2>Dias da semana</h2>${opcoes(7, DIAS, (_, i) => r.dias.includes(i), 'dia')}</div>
-      <div class="bloco" style="gap:8px"><h2>Exercícios</h2>${r.ex.length ? `<div class="cartao" id="ordem">${r.ex.map((id, i) => { const e = exT(r, id); return `<div class="ordem"><button class="alca" data-i="${i}" aria-label="Mudar a posição de ${h(e.nome)}">${svg('M5 9h14M5 15h14', 22, 2.2)}</button><button class="abreEx" data-a="planoEx:${id}">${mini(e.foto) || `<span class="mini semfoto">${svg(I[e.equip], 26, 1.8)}</span>`}<span>${h(e.nome)}<small>${metaDesc(e)}</small></span></button><button class="tira" data-a="tirar:${i}" aria-label="Tirar ${h(e.nome)}">${svg(I.x, 20, 2.2)}</button></div>`; }).join('')}</div><span class="sub">Toque no exercício para mudar as séries.${r.ex.length > 1 ? ' Segure nas duas linhas e arraste para mudar a ordem.' : ''}</span>` : '<p class="sub">Nenhum exercício ainda.</p>'}
+      <div class="bloco" style="gap:8px">${titExs(r.ex.length, mudou)}${r.ex.length ? `<div class="cartao" id="ordem">${r.ex.map((id, i) => { const e = exT(r, id); return `<div class="ordem"><button class="alca" data-i="${i}" aria-label="Mudar a posição de ${h(e.nome)}">${svg('M5 9h14M5 15h14', 22, 2.2)}</button><button class="abreEx" data-a="planoEx:${id}">${mini(e.foto) || `<span class="mini semfoto">${svg(I[e.equip], 26, 1.8)}</span>`}<span>${h(e.nome)}<small>${metaDesc(e)}</small></span></button><button class="tira" data-a="tirar:${i}" aria-label="Tirar ${h(e.nome)}">${svg(I.x, 20, 2.2)}</button></div>`; }).join('')}</div><span class="sub">Toque no exercício para mudar as séries.${r.ex.length > 1 ? ' Segure nas duas linhas e arraste para mudar a ordem.' : ''}</span>` : '<p class="sub">Nenhum exercício ainda.</p>'}
       <button class="botao vazado" data-a="addEx" style="margin-top:4px">${svg(I.mais, 22, 2.6)}Adicionar exercício</button></div>${r.novo ? '' : '<button class="botao texto perigo" data-a="excluirTreino">Excluir treino</button>'}</div>
       <div class="pe"><button class="botao acao" data-a="salvarEdicao">Salvar</button></div>`;
   },
@@ -451,7 +453,7 @@ function duracao(t, ex) {
 }
 function cartaoTreino(t, i, a) {
   const u = D.sessoes.filter((s) => s.treinoId === t.id).pop();
-  return `<button class="treino" data-a="${a}:${t.id}"><span class="r">${h(letras()[t.id])}</span><span><strong>${h(t.nome)}</strong><span class="sub">${nomesDias(t.dias)}<br>${plural(t.ex.length, 'exercício', 'exercícios')}${u ? ', último ' + curta(u.ini) : ''}</span></span>${svg(I.seta)}</button>`;
+  return `<button class="treino" data-a="${a}:${t.id}"><span class="r">${h(letras()[t.id])}</span><span><strong>${h(t.nome)}</strong><span class="sub">${nomesDias(t.dias)}${u ? '<br>Último em ' + curta(u.ini) : ''}</span></span><span class="qtd"><b>${t.ex.length}</b>${t.ex.length === 1 ? 'exercício' : 'exercícios'}</span>${svg(I.seta)}</button>`;
 }
 function grafico(id) {
   let p = D.sessoes.map((s) => { const e = s.ex.find((x) => x.exId === id && x.series.length); if (!e) return null; const l = e.series.some((q) => !leve(q)) ? e.series.filter((q) => !leve(q)) : e.series; return { t: s.ini, kg: maior(l), reps: Math.max(...l.map((q) => q.reps)), n: l.length }; }).filter(Boolean);
